@@ -13,11 +13,11 @@
 
 ## Store listing assets
 
-[English listing and graphics](../fastlane/metadata/android/en-US/) · [Hosted privacy policy](https://feuscel.github.io/LifeIsShort/) · [Launch checklist](https://github.com/Feuscel/LifeIsShort/issues/42)
+[English listing and graphics](../fastlane/metadata/android/en-US/) · [Hosted privacy policy](https://feuscel.github.io/LifeIsShort/privacy/) · [Launch checklist](https://github.com/Feuscel/LifeIsShort/issues/42)
 
 The four 1080 × 1920 phone images show feed settings, TikTok controls, consent and withdrawal. They use Android 14 Robolectric renders of LIS at adffa17 with simulated service state and dialog dimming. Compare them with the signed candidate before upload. The 512 × 512 icon and 1024 × 500 feature graphic use the repository logo.
 
-GitHub Pages serves index.html from the root of the gh-pages branch. When the bundled policy changes, update the page and verify each paragraph against the app after deployment. Use the hosted URL in Play Console.
+GitHub Pages serves the landing page from `index.html` and the policy from `privacy/index.html` on the `gh-pages` branch. Keep internal links relative so both the project URL and a custom domain work. When the bundled policy changes, update the page and verify each paragraph against the app after deployment. Use the hosted URL in Play Console.
 
 ## Accessibility declaration and demo
 
