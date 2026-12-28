@@ -1,5 +1,6 @@
 # LifeIsShort • Google Play readiness audit
 
+[Draft Play Console answers and recording script](play-declarations.md)
 **Status — pre-submission.** This review covers the development branch after v1.3.0. The published v1.3.0 APK lacks the new consent check and privacy screen. Neither a successful build nor Play review guarantees that Play Protect will allow a web download.
 
 ## Repository findings
@@ -13,9 +14,9 @@
 
 ## Store listing assets
 
-[English listing and graphics](../fastlane/metadata/android/en-US/) · [Hosted privacy policy](https://lis.feuscel.dev/privacy/) · [Launch checklist](https://github.com/Feuscel/LifeIsShort/issues/42)
+[English listing and graphics](../fastlane/metadata/android/en-US/) · [French listing and graphics](../fastlane/metadata/android/fr-FR/) · [Hosted privacy policy](https://lis.feuscel.dev/privacy/) · [Launch checklist](https://github.com/Feuscel/LifeIsShort/issues/42)
 
-The four 1080 × 1920 phone images show feed settings, TikTok controls, consent and withdrawal. They use Android 14 Robolectric renders of LIS at adffa17 plus the privacy action in #44, with simulated service state and dialog dimming. Compare them with the signed candidate before upload. The 512 × 512 icon and 1024 × 500 feature graphic use the repository logo.
+Each locale’s four 1080 × 1920 phone images show feed settings, TikTok controls, consent and withdrawal. They use Android 14 Robolectric renders of LIS for the 1.4.0 candidate, with simulated service state and dialog dimming. Compare them with the signed candidate before upload. The 512 × 512 icon and 1024 × 500 feature graphic use the repository logo.
 
 GitHub Pages serves the landing page from `index.html` and the policy from `privacy/index.html` on the `gh-pages` branch. Keep internal links relative so both the project URL and a custom domain work. When the bundled policy changes, update the page and verify each paragraph against the app after deployment. Use the hosted URL in Play Console.
 

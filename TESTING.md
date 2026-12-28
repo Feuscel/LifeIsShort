@@ -17,7 +17,7 @@ Use a test account and record the app version, Android version and device model.
 2. Decline the reminder. Open the service panel action and decline again. In the setup guide, tap **Open Accessibility** and cancel. Check that Android settings did not open and no feed redirects.
 3. Accept with Android access already enabled. Check that blocking starts and the guide closes. Verify consent persists across process restarts.
 4. Open **Privacy policy** offline. Withdraw consent. With the Android switch still on, check that access is paused after a restart. Confirm your switches are unchanged. Restore preferences to a second test device and check consent is absent.
-5. Tap **Web** in the policy dialog. Verify the browser opens https://lis.feuscel.dev/privacy/ and consent is unchanged. With no browser, confirm LIS shows an error and the offline policy can still be opened.
+5. Tap **Read online** in the policy dialog. Verify the browser opens https://lis.feuscel.dev/privacy/ and consent is unchanged. With no browser, confirm LIS shows an error and the offline policy can still be opened.
 
 ## Accessibility reminder
 
@@ -117,3 +117,19 @@ after routing changes.
 - Enable the service in Android settings. Leave LIS, test each supported feed, then reopen LIS and confirm the service is still active. Repeat after a reboot and after disabling and re-enabling the service. Check that LIS never requests notification access.
 
 See the [Google Play review checklist](docs/play-review.md) before preparing a store submission.
+
+## English and French onboarding
+
+- Repeat the new install and upgrade flows with Android set to English and French. Verify the guide, app controls, TalkBack descriptions, summaries and offline policy use the selected language. Check 180% text on a narrow phone.
+- Tap **Privacy policy** in the reminder before granting access. Close the policy. The disclosure must still be visible and consent must stay off. Check the same path from the guide.
+- When the system switch is already on, verify the disclosure offers to start blocking immediately and omits the redundant setup shortcut.
+
+## Performance checks on a physical device
+
+Use the same phone, brightness, network and supported app versions for each run. Compare the candidate and previous release with identical switches. Allow the device to cool between runs. Record Android Studio System Trace results for the LIS process and use Power Profiler where supported. Do not collect screen contents.
+
+1. Repeat three five-minute sessions per build with LIS disabled, enabled on an unrelated app, and enabled on each target app. Include a run with Instagram and TikTok enabled but no sources selected.
+2. Compare median process CPU time, wakeups and available device power readings. Verify the no-source case skips the active window query. Track the number of redirects, missed feeds and repeated actions separately.
+3. Switch from another app back to a DM or ordinary video. Confirm origin tracking resets. Verify selected feeds still redirect without loops, including after withdrawing consent and granting it again.
+
+The code audit found redundant window requests when no sources were selected and release builds collecting Instagram debug IDs before discarding them. The candidate skips both. The 500 ms notification timeout and navigation rules are unchanged. Physical power measurements remain pending.
