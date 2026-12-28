@@ -27,5 +27,13 @@
             android:id="@+id/reminderGuide"
             style="@style/GuideAction"
             android:text="@string/guide_title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/reminderPrivacy"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/privacy" />
     </LinearLayout>
 </ScrollView>

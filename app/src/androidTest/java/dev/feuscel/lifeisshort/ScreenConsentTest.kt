@@ -22,6 +22,9 @@ class ScreenConsentTest {
         try {
             ScreenConsent.set(context, false)
             ActivityScenario.launch(MainActivity::class.java).use {
+                onView(withId(R.id.reminderPrivacy)).perform(scrollTo(), click())
+                onView(withText(R.string.guide_close)).perform(click())
+                assertFalse(ScreenConsent.granted(context))
                 onView(withText(R.string.not_now)).perform(click())
                 assertFalse(ScreenConsent.granted(context))
                 onView(withId(R.id.accessibilitySettingsButton)).perform(scrollTo(), click())

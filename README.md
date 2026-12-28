@@ -40,7 +40,7 @@ LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App
 > **Play Protect blocked installation?** Tap **OK** and keep Play Protect enabled. Google can [block APKs downloaded from the web](https://developers.google.com/android/play-protect/warning-dev-guidance) because they use accessibility access. The setup guide below only applies after installation. Changing restricted settings cannot unblock an install. If you [report the block](https://github.com/Feuscel/LifeIsShort/issues), include the APK version, Android version and warning text. Leave out personal details and screenshots of your downloads.
 
 1. On Android 7.0 or newer, download the signed APK from [Releases](https://github.com/Feuscel/LifeIsShort/releases/latest) and install it.
-2. Open LifeIsShort and tap **Open settings** (**Open Accessibility settings** on earlier builds).
+2. Open LifeIsShort. In v1.3.0, tap **Open settings**. In the review build, read the disclosure and tap **Agree and open settings**. You can read the policy first without agreeing.
 3. Find LifeIsShort in the list of installed services, review Android’s permission notice and enable the service.
 4. Return to LifeIsShort and choose your feeds. Turn off an app’s switch to pause blocking for that app.
 
