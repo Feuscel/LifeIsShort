@@ -17,10 +17,7 @@ import androidx.core.app.NotificationCompat
 /** Blocks Reels only when their selected source is enabled in LifeIsShort. */
 class ScrollBlockerService : AccessibilityService() {
 
-    private var lastStableContext = ScreenContext.UNKNOWN
-    private var viewerBackPending = false
-    private var reelsTabRedirectPending = false
-    private var lastHomeTabClickAt = 0L
+    private val navigation = InstagramNavigation()
     private var lastSourceDiagnosticAt = 0L
     private var lastSourceDiagnosticContext = ScreenContext.UNKNOWN
 
@@ -56,8 +53,7 @@ class ScrollBlockerService : AccessibilityService() {
 
         if (event.packageName?.toString() != INSTAGRAM_PACKAGE) {
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                resetRedirectState()
-                lastStableContext = ScreenContext.UNKNOWN
+                navigation.reset()
             }
             return
         }
@@ -74,90 +70,52 @@ class ScrollBlockerService : AccessibilityService() {
             this,
             ScrollBlockerSettings.TargetApp.INSTAGRAM
         )
-        if (!configuration.enabled) {
-            resetRedirectState()
+        if (!configuration.enabled || configuration.blockedSources.isEmpty()) {
+            navigation.reset()
             return
         }
 
         val root = rootInActiveWindow ?: return
         try {
+            if (root.packageName?.toString() != INSTAGRAM_PACKAGE) {
+                navigation.reset()
+                return
+            }
             val state = inspectInstagramWindow(root)
-            val now = SystemClock.uptimeMillis()
-
-            if (!state.reelsViewerVisible) {
-                when {
-                    state.screenContext != ScreenContext.UNKNOWN -> {
-                        lastStableContext = state.screenContext
-                    }
-                    event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
-                        // An unrecognized screen transition must not inherit a stale source.
-                        lastStableContext = ScreenContext.OTHER
-                    }
-                }
-            }
-
-            // The navigation-tab option is distinct from individual Reel viewers.
-            if (state.reelsTabSelected) {
-                viewerBackPending = false
-                if (!configuration.blocksSource(ScrollBlockerSettings.Source.REELS_TAB)) {
-                    reelsTabRedirectPending = false
-                    return
-                }
-
-                reelsTabRedirectPending = true
-                if (now - lastHomeTabClickAt < HOME_TAB_RETRY_INTERVAL_MS) return
-                lastHomeTabClickAt = now
-                if (clickHomeTab(root)) {
-                    Log.i(TAG, "Blocked the Reels tab; returned to Instagram Home")
-                } else {
-                    Log.w(TAG, "Could not click Instagram Home while Reels tab was selected")
-                }
-                return
-            }
-
-            if (state.reelsViewerVisible) {
-                if (viewerBackPending) return
-
-                val origin = when (lastStableContext) {
-                    ScreenContext.HOME_FEED,
-                    ScreenContext.REELS_TAB,
-                    ScreenContext.DIRECT_MESSAGES -> lastStableContext
-                    ScreenContext.OTHER,
-                    ScreenContext.UNKNOWN -> state.viewerOrigin.takeIf {
-                        it != ScreenContext.UNKNOWN
-                    } ?: lastStableContext
-                }
-                if (!configuration.blocksViewer(origin)) return
-
-                // For individual Reels, one Back action preserves the source screen (feed or
-                // discussion) instead of forcing every user to Instagram Home.
-                viewerBackPending = true
-                if (performGlobalAction(GLOBAL_ACTION_BACK)) {
-                    Log.i(TAG, "Blocked a Reel from $origin; returned to its source")
-                } else {
-                    viewerBackPending = false
-                    Log.w(TAG, "Android rejected Back while blocking a Reel")
-                }
-                return
-            }
-
-            if (viewerBackPending) {
-                viewerBackPending = false
-                return
-            }
-
-            if (reelsTabRedirectPending) {
-                if (state.homeTabSelected) {
-                    resetRedirectState()
-                } else if (state.homeTabVisible &&
-                    now - lastHomeTabClickAt >= HOME_TAB_RETRY_INTERVAL_MS
+            val redirect = navigation.decide(
+                configuration,
+                state.screenContext,
+                state.reelsViewerVisible,
+                event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
+                SystemClock.uptimeMillis()
+            )
+            when (redirect) {
+                Redirect.NONE -> Unit
+                Redirect.HOME -> if (!clickHomeTab(root) &&
+                    navigation.homeUnavailable(state.reelsViewerVisible) == Redirect.BACK
                 ) {
-                    lastHomeTabClickAt = now
-                    clickHomeTab(root)
+                    backIfStillActive(root.windowId)
                 }
+                Redirect.BACK -> backIfStillActive(root.windowId)
             }
         } finally {
             root.recycle()
+        }
+    }
+
+    /** Global Back affects whichever window has focus after traversal. */
+    private fun backIfStillActive(windowId: Int) {
+        val active = rootInActiveWindow
+        try {
+            if (active == null || active.windowId != windowId ||
+                active.packageName?.toString() != INSTAGRAM_PACKAGE
+            ) {
+                navigation.reset()
+            } else if (!performGlobalAction(GLOBAL_ACTION_BACK)) {
+                navigation.backRejected()
+            }
+        } finally {
+            active?.recycle()
         }
     }
 
@@ -222,23 +180,8 @@ class ScrollBlockerService : AccessibilityService() {
             otherTabSelected -> ScreenContext.OTHER
             else -> ScreenContext.UNKNOWN
         }
-        val viewerOrigin = when {
-            reelsTabSelected -> ScreenContext.REELS_TAB
-            directMessageMarkerVisible || directTabSelected -> ScreenContext.DIRECT_MESSAGES
-            homeTabSelected -> ScreenContext.HOME_FEED
-            otherTabSelected -> ScreenContext.OTHER
-            else -> ScreenContext.UNKNOWN
-        }
-
-        logSourceDiagnostics(viewerOrigin, reelsViewerVisible, visibleResourceIds)
-        return InstagramWindowState(
-            reelsViewerVisible = reelsViewerVisible,
-            reelsTabSelected = reelsTabSelected,
-            homeTabVisible = visibleResourceIds.contains(HOME_TAB_ID),
-            homeTabSelected = homeTabSelected,
-            screenContext = context,
-            viewerOrigin = viewerOrigin
-        )
+        logSourceDiagnostics(context, reelsViewerVisible, visibleResourceIds)
+        return InstagramWindowState(reelsViewerVisible, context)
     }
 
     /** Clicks the visible feed_tab node, or the nearest visible clickable ancestor. */
@@ -272,7 +215,7 @@ class ScrollBlockerService : AccessibilityService() {
         fun visit(node: AccessibilityNodeInfo): Boolean {
             if (visitedNodes++ >= MAX_VISITED_NODES) return false
             val id = node.viewIdResourceName.orEmpty().substringAfterLast('/')
-            if (id == HOME_TAB_ID && clickNodeOrClickableAncestor(node)) return true
+            if (id == HOME_TAB_ID && node.isVisibleToUser && clickNodeOrClickableAncestor(node)) return true
 
             for (index in 0 until node.childCount) {
                 if (visitedNodes >= MAX_VISITED_NODES) break
@@ -311,33 +254,22 @@ class ScrollBlockerService : AccessibilityService() {
         )
     }
 
-    private fun resetRedirectState() {
-        viewerBackPending = false
-        reelsTabRedirectPending = false
-        lastHomeTabClickAt = 0L
-    }
-
-    override fun onInterrupt() = Unit
+    override fun onInterrupt() = navigation.reset()
 
     private data class InstagramWindowState(
         val reelsViewerVisible: Boolean,
-        val reelsTabSelected: Boolean,
-        val homeTabVisible: Boolean,
-        val homeTabSelected: Boolean,
-        val screenContext: ScreenContext,
-        val viewerOrigin: ScreenContext
+        val screenContext: ScreenContext
     )
 
     companion object {
         private const val TAG = "ScrollBlockerService"
-        private const val INSTAGRAM_PACKAGE = "com.instagram.android"
+        private val INSTAGRAM_PACKAGE = ScrollBlockerSettings.TargetApp.INSTAGRAM.packageName
         private const val REELS_VIEWER_ID = "clips_viewer_view_pager"
         private const val REELS_TAB_ID = "clips_tab"
         private const val HOME_TAB_ID = "feed_tab"
         private const val MAX_VISITED_NODES = 1_500
         private const val MAX_DIAGNOSTIC_IDS = 20
         private const val MAX_CLICK_ANCESTORS = 8
-        private const val HOME_TAB_RETRY_INTERVAL_MS = 500L
         private const val SOURCE_DIAGNOSTIC_INTERVAL_MS = 1_000L
         private const val CHANNEL_ID = "lifeisshort_service"
         private const val NOTIFICATION_ID = 1

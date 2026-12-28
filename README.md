@@ -6,6 +6,8 @@ LifeIsShort is an independent, unofficial project and is not affiliated with, en
 
 ## How it works
 
+With all three sources selected, LifeIsShort blocks every detected Reel, including viewers with an unknown source. With fewer selected, it blocks only recognized sources you selected. See the [Instagram test plan](INSTAGRAM_TESTING.md).
+
 LifeIsShort uses an Android Accessibility Service to inspect visible Instagram UI structure and identify the selected tab, the Reels viewer, and the screen from which a Reel was opened. When a selected source is blocked, the app returns you to the prior screen or to Instagram Home.
 
 The service is opt-in: Android requires you to enable it in system Accessibility settings before blocking can work. You can pause blocking at any time in LifeIsShort or disable the service in Android settings.
