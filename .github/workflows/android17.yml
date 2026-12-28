@@ -1,0 +1,46 @@
+name: Android 17 device tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/42-android17]
+
+permissions:
+  contents: read
+
+jobs:
+  instrumentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare disposable Android 17 device
+        run: |
+          sudo chown "$USER" /dev/kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-37.0;google_apis;x86_64'
+          "$tools/sdkmanager" "emulator" "$image"
+          echo no | "$tools/avdmanager" create avd -n lis17 -k "$image" -d pixel_6
+      - name: Run consent and migration tests
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd lis17 -no-window -no-audio -no-snapshot -gpu swiftshader_indirect -no-boot-anim > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          if ! timeout 300 bash -c 'adb wait-for-device; until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done'; then
+            tail -80 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+          adb shell getprop ro.build.version.release
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 37
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          for scale in window_animation transition_animation animator_duration; do
+            adb shell settings put global "${scale}_scale" 0
+          done
+          ./gradlew connectedDebugAndroidTest
