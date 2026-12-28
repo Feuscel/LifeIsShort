@@ -32,7 +32,7 @@ class ScreenConsentTest {
 
                 scenario.moveToState(Lifecycle.State.CREATED)
                 scenario.moveToState(Lifecycle.State.RESUMED)
-                onView(withText(R.string.not_now)).check(matches(isDisplayed()))
+                onView(withText(R.string.not_now)).inRoot(isDialog()).check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
             }
         } finally {

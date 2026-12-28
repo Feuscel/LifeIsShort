@@ -54,11 +54,13 @@ jobs:
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell getprop ro.build.version.release
           test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 37
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
+          adb shell settings put system screen_off_timeout 1800000
           for scale in window_animation transition_animation animator_duration; do
             adb shell settings put global "${scale}_scale" 0
           done
+          ./gradlew assembleDebug assembleDebugAndroidTest
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
           ./gradlew connectedDebugAndroidTest
       - name: Summarize test results
         if: always()
