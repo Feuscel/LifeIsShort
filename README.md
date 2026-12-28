@@ -19,15 +19,18 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 | --- | --- | --- |
 | Instagram Reels | Choose Home, the Reels tab and Direct Messages separately | [v1.2.2](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.2.2) |
 | YouTube Shorts | One independent switch, off by default | Development build · [help test](TESTING.md#youtube-shorts) |
+| TikTok | Redirect For You, Following or Friends to Inbox | Development build · [help test](TESTING.md#tiktok) |
 
 **Want to keep shared clips?** Block Home and the Reels tab, then leave Direct Messages off. Select all three to block every detected Reel, including those opened from an unknown source.
+
+**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Inbox when it recognizes a selected feed. Other tabs and videos shared in chats remain available. **Block all feeds** covers these three tabs.
 
 LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App updates sometimes change screen identifiers and break detection. [Report a missed feed or unexpected redirect](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml).
 
 <details>
 <summary>Preview the settings screen in light and dark mode (development build)</summary>
 
-![Light and dark settings showing accessibility status, Reels sources and the Shorts switch](docs/settings.png)
+![Light and dark settings showing accessibility status, Reels sources, Shorts and TikTok controls](docs/settings.png)
 
 </details>
 
@@ -65,10 +68,10 @@ sha256sum -c LifeIsShort-1.2.2.apk.sha256
 
 ## What can the service see?
 
-Android grants accessibility services broad access to the active window. LifeIsShort checks visible screen structure and view IDs in supported apps you enable. It can go back or tap Home to exit a blocked feed.
+Android grants accessibility services broad access to the active window. LifeIsShort checks visible screen structure and view IDs in supported apps you enable. For TikTok, it also compares navigation labels near the screen edges against known tab names. It can go back, tap Instagram Home or open TikTok Inbox.
 
 - Settings stay on your device. The app requests no Internet permission and includes no analytics.
-- Detection uses no message text. Debug builds may log structural view IDs locally.
+- TikTok tab labels are compared locally and never stored or logged. Debug builds may log structural view IDs locally.
 - Disable the service in Android settings at any time to revoke access.
 
 ## Help improve LifeIsShort

@@ -156,5 +156,73 @@
                 android:drawableStart="@drawable/ic_shorts"
                 android:text="@string/youtube_shorts" />
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/SettingsPanel"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/tiktokEnabledSwitch"
+                    style="@style/SettingsSwitch.Feed"
+                    android:drawableStart="@drawable/ic_tiktok"
+                    android:text="@string/tiktok_feeds" />
+
+                <LinearLayout
+                    android:id="@+id/tiktokOptionsContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="8dp">
+
+                    <com.google.android.material.divider.MaterialDivider
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:dividerInsetEnd="20dp"
+                        app:dividerInsetStart="20dp" />
+
+                    <TextView
+                        android:id="@+id/tiktokSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginEnd="20dp"
+                        android:layout_marginBottom="4dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="Blocked feeds open Inbox" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/forYouSwitch"
+                        style="@style/SettingsSwitch"
+                        android:text="@string/for_you" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/followingSwitch"
+                        style="@style/SettingsSwitch"
+                        android:text="@string/following" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/friendsSwitch"
+                        style="@style/SettingsSwitch"
+                        android:text="@string/friends" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/allTikTokButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:minHeight="48dp"
+                        tools:text="Block all sources" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </ScrollView>
