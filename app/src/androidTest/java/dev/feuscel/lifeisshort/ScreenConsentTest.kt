@@ -26,6 +26,9 @@ class ScreenConsentTest {
     private fun reminderDismissButton() = onView(withText(R.string.not_now))
         .inRoot(withDecorView(hasDescendant(withId(R.id.reminderPrivacy))))
 
+    private fun settingsButton(id: Int) = onView(withId(id))
+        .inRoot(withDecorView(hasDescendant(withId(R.id.main))))
+
     @Test
     fun dismissalSurvivesRecreationButNotAnotherVisit() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -35,7 +38,7 @@ class ScreenConsentTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 reminderDismissButton().perform(click())
                 scenario.recreate()
-                onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
+                settingsButton(R.id.accessibilitySettingsButton).check(matches(isDisplayed()))
 
                 scenario.moveToState(Lifecycle.State.CREATED)
                 scenario.moveToState(Lifecycle.State.RESUMED)
@@ -61,22 +64,24 @@ class ScreenConsentTest {
                 reminderDismissButton().check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
                 reminderDismissButton().perform(click())
-                onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
+                settingsButton(R.id.accessibilitySettingsButton).check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
-                onView(withId(R.id.accessibilitySettingsButton)).perform(scrollTo(), click())
+                settingsButton(R.id.accessibilitySettingsButton).perform(scrollTo(), click())
                 reminderDismissButton().perform(click())
-                onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
+                settingsButton(R.id.accessibilitySettingsButton).check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
 
                 ScreenConsent.set(context, true)
                 assertTrue(ScreenConsent.granted(context))
-                onView(withId(R.id.privacyButton)).perform(scrollTo(), click())
+                settingsButton(R.id.privacyButton).perform(scrollTo(), click())
+                // Wait for the newly opened policy window to settle before injecting the tap.
+                InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5_000)
                 onView(withId(R.id.withdrawConsent))
                     .inRoot(isDialog())
                     .check(matches(withText(R.string.withdraw)))
                     .perform(scrollTo(), click())
                 // Synchronize with the return to settings before reading consent off the UI thread.
-                onView(withId(R.id.privacyButton)).check(matches(isDisplayed()))
+                settingsButton(R.id.privacyButton).check(matches(isDisplayed()))
                 assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
             }
         } finally {
