@@ -28,6 +28,11 @@ class ScrollBlockerSettingsTest {
                 .putBoolean("block_direct_messages", true)
                 .commit())
 
+            val youtube = ScrollBlockerSettings.TargetApp.YOUTUBE
+            assertFalse(ScrollBlockerSettings.isAppEnabled(context, youtube))
+            ScrollBlockerSettings.setAppEnabled(context, youtube, true)
+            assertFalse(preferences.contains("instagram_settings_initialized"))
+
             val app = ScrollBlockerSettings.TargetApp.INSTAGRAM
             assertTrue(ScrollBlockerSettings.isAppEnabled(context, app))
             assertTrue(
@@ -54,8 +59,11 @@ class ScrollBlockerSettingsTest {
 
             ScrollBlockerSettings.setAppEnabled(context, app, false)
             assertFalse(ScrollBlockerSettings.isAppEnabled(context, app))
+            assertTrue(ScrollBlockerSettings.isAppEnabled(context, youtube))
             ScrollBlockerSettings.setAppEnabled(context, app, true)
             ScrollBlockerSettings.setAllSourcesBlocked(context, app, true)
+            ScrollBlockerSettings.setAppEnabled(context, youtube, false)
+            assertTrue(ScrollBlockerSettings.isAppEnabled(context, app))
             assertTrue(ScrollBlockerSettings.areAllSourcesBlocked(context, app))
 
             ScrollBlockerSettings.setAllSourcesBlocked(context, app, false)

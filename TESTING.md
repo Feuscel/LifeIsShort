@@ -1,10 +1,29 @@
-# Instagram verification plan
+# Test vertical video blocking
+
+Run the [development checks](CONTRIBUTING.md#development-setup) first.
+Use a test account and record the app version, Android version and device model.
+
+## YouTube Shorts
+
+1. On a fresh install or upgrade, confirm **Block YouTube Shorts** is off.
+   Opening a Short should work normally.
+2. Enable the switch with the accessibility service active. Open a Short from
+   the Shorts tab, Home, search, a channel and a shared link. Expect one Back
+   action per detected viewer. A direct link may return to the previous app.
+3. Play a regular video, enter full screen, browse subscriptions and scroll
+   past a Shorts shelf. All should stay open.
+4. Switch apps during a redirect. Verify the destination stays open. Return
+   to YouTube and open a second Short to check that blocking resumes.
+5. Turn off YouTube blocking. Confirm the change survives a restart and
+   leaves all other switches unchanged. Repeat with both apps enabled.
+
+## Instagram Reels
 
 Target Instagram 460.0.0.45.74 first. Record the Android version, device model,
 Instagram version, LifeIsShort commit, switch settings and observed navigation.
 Keep messages, account names and screenshots with personal details out of reports.
 
-## Expected behavior
+### Expected behavior
 
 Enable the accessibility service and Instagram blocking. Run the first three
 rows for each of the eight combinations of Home, Reels tab and DM settings.
@@ -19,7 +38,7 @@ With all three selected, also open a Reel from Explore, a profile and an
 external link. Every detected viewer should close. With partial blocking,
 viewers with no recognized source should stay open.
 
-## Regression checks
+### Regression checks
 
 1. Open a second blocked Reel immediately after returning. Confirm both close
    and Back never takes you out of the conversation or feed.
@@ -39,7 +58,7 @@ viewer is missed, compare the debug build's ScrollBlockerService structural
 diagnostics with the expected context. Add a regression test for the observed
 structure before changing detection. Avoid matching localized labels or text.
 
-Keep Instagram navigation state isolated. For the next app, define its sources
+Keep each app’s navigation state isolated. For the next app, define its sources
 and expected exits first, route events by package, and give it independent
-settings, screen detection and navigation tests. Repeat the Instagram checks
+settings, screen detection and navigation tests. Repeat all existing checks
 after routing changes.

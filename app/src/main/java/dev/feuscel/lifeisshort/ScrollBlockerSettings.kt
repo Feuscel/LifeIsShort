@@ -5,7 +5,8 @@ import android.content.Context
 /** Per-app master and source preferences shared by the UI and accessibility service. */
 object ScrollBlockerSettings {
     enum class TargetApp(val packageName: String, val settingsKey: String) {
-        INSTAGRAM("com.instagram.android", "instagram")
+        INSTAGRAM("com.instagram.android", "instagram"),
+        YOUTUBE("com.google.android.youtube", "youtube")
     }
 
     enum class Source(val settingsKey: String) {

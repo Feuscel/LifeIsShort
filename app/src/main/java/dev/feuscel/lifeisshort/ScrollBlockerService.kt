@@ -13,11 +13,13 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.app.NotificationCompat
+import dev.feuscel.lifeisshort.ScrollBlockerSettings.TargetApp
 
-/** Blocks Reels only when their selected source is enabled in LifeIsShort. */
+/** Routes supported foreground events to the enabled app only. */
 class ScrollBlockerService : AccessibilityService() {
 
     private val navigation = InstagramNavigation()
+    private val shorts = YouTubeShorts()
     private var lastSourceDiagnosticAt = 0L
     private var lastSourceDiagnosticContext = ScreenContext.UNKNOWN
 
@@ -51,13 +53,6 @@ class ScrollBlockerService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
 
-        if (event.packageName?.toString() != INSTAGRAM_PACKAGE) {
-            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                navigation.reset()
-            }
-            return
-        }
-
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
@@ -66,53 +61,90 @@ class ScrollBlockerService : AccessibilityService() {
             else -> return
         }
 
-        val configuration = ScrollBlockerSettings.blockingConfiguration(
-            this,
-            ScrollBlockerSettings.TargetApp.INSTAGRAM
-        )
-        if (!configuration.enabled || configuration.blockedSources.isEmpty()) {
-            navigation.reset()
+        val packageName = event.packageName?.toString()
+        val app = TargetApp.entries.firstOrNull { it.packageName == packageName }
+        val windowChanged = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        if (windowChanged) {
+            if (app != TargetApp.INSTAGRAM) navigation.reset()
+            if (app != TargetApp.YOUTUBE) shorts.reset()
+        }
+        if (app == null) return
+        if (!ScrollBlockerSettings.isAppEnabled(this, app)) {
+            reset(app)
             return
         }
 
         val root = rootInActiveWindow ?: return
         try {
-            if (root.packageName?.toString() != INSTAGRAM_PACKAGE) {
-                navigation.reset()
+            if (root.packageName?.toString() != app.packageName) {
+                reset(app)
                 return
             }
-            val state = inspectInstagramWindow(root)
-            val redirect = navigation.decide(
-                configuration,
-                state.screenContext,
-                state.reelsViewerVisible,
-                event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
-                SystemClock.uptimeMillis()
-            )
-            when (redirect) {
-                Redirect.NONE -> Unit
-                Redirect.HOME -> if (!clickHomeTab(root) &&
-                    navigation.homeUnavailable(state.reelsViewerVisible) == Redirect.BACK
-                ) {
-                    backIfStillActive(root.windowId)
+            when (app) {
+                TargetApp.INSTAGRAM -> handleInstagram(root, windowChanged)
+                TargetApp.YOUTUBE -> {
+                    if (shorts.shouldGoBack(root.windowId) { id -> hasVisibleView(root, id) }) {
+                        goBack(root, app)
+                    }
                 }
-                Redirect.BACK -> backIfStillActive(root.windowId)
             }
         } finally {
             root.recycle()
         }
     }
 
-    /** Global Back affects whichever window has focus after traversal. */
-    private fun backIfStillActive(windowId: Int) {
+    private fun hasVisibleView(root: AccessibilityNodeInfo, id: String): Boolean {
+        val matches = root.findAccessibilityNodeInfosByViewId(id)
+        return try {
+            matches.any { it.isVisibleToUser }
+        } finally {
+            matches.forEach { it.recycle() }
+        }
+    }
+
+    private fun handleInstagram(root: AccessibilityNodeInfo, windowChanged: Boolean) {
+        val configuration = ScrollBlockerSettings.blockingConfiguration(this, TargetApp.INSTAGRAM)
+        if (!configuration.enabled || configuration.blockedSources.isEmpty()) {
+            navigation.reset()
+            return
+        }
+        val state = inspectInstagramWindow(root)
+        val redirect = navigation.decide(
+            configuration,
+            state.screenContext,
+            state.reelsViewerVisible,
+            windowChanged,
+            SystemClock.uptimeMillis()
+        )
+        when (redirect) {
+            Redirect.NONE -> Unit
+            Redirect.HOME -> if (!clickHomeTab(root) &&
+                navigation.homeUnavailable(state.reelsViewerVisible) == Redirect.BACK
+            ) {
+                goBack(root, TargetApp.INSTAGRAM)
+            }
+            Redirect.BACK -> goBack(root, TargetApp.INSTAGRAM)
+        }
+    }
+
+    private fun reset(app: TargetApp) = when (app) {
+        TargetApp.INSTAGRAM -> navigation.reset()
+        TargetApp.YOUTUBE -> shorts.reset()
+    }
+
+    /** Recheck focus before sending a system-wide action. */
+    private fun goBack(root: AccessibilityNodeInfo, app: TargetApp) {
         val active = rootInActiveWindow
         try {
-            if (active == null || active.windowId != windowId ||
-                active.packageName?.toString() != INSTAGRAM_PACKAGE
+            if (active == null || active.windowId != root.windowId ||
+                active.packageName?.toString() != app.packageName
             ) {
-                navigation.reset()
+                reset(app)
             } else if (!performGlobalAction(GLOBAL_ACTION_BACK)) {
-                navigation.backRejected()
+                when (app) {
+                    TargetApp.INSTAGRAM -> navigation.backRejected()
+                    TargetApp.YOUTUBE -> shorts.reset()
+                }
             }
         } finally {
             active?.recycle()
@@ -254,7 +286,10 @@ class ScrollBlockerService : AccessibilityService() {
         )
     }
 
-    override fun onInterrupt() = navigation.reset()
+    override fun onInterrupt() {
+        navigation.reset()
+        shorts.reset()
+    }
 
     private data class InstagramWindowState(
         val reelsViewerVisible: Boolean,
@@ -263,7 +298,6 @@ class ScrollBlockerService : AccessibilityService() {
 
     companion object {
         private const val TAG = "ScrollBlockerService"
-        private val INSTAGRAM_PACKAGE = ScrollBlockerSettings.TargetApp.INSTAGRAM.packageName
         private const val REELS_VIEWER_ID = "clips_viewer_view_pager"
         private const val REELS_TAB_ID = "clips_tab"
         private const val HOME_TAB_ID = "feed_tab"

@@ -20,6 +20,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 class MainActivity : AppCompatActivity() {
 
     private lateinit var accessibilityStatus: TextView
+    private lateinit var youtubeEnabledSwitch: MaterialSwitch
     private lateinit var instagramEnabledSwitch: MaterialSwitch
     private lateinit var instagramOptionsContainer: ViewGroup
     private lateinit var homeFeedSwitch: MaterialSwitch
@@ -44,6 +45,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         accessibilityStatus = findViewById(R.id.accessibilityStatus)
+        youtubeEnabledSwitch = findViewById(R.id.youtubeEnabledSwitch)
         instagramEnabledSwitch = findViewById(R.id.instagramEnabledSwitch)
         instagramOptionsContainer = findViewById(R.id.instagramOptionsContainer)
         homeFeedSwitch = findViewById(R.id.homeFeedSwitch)
@@ -57,6 +59,11 @@ class MainActivity : AppCompatActivity() {
         sourceSummary = findViewById(R.id.sourceSummary)
 
         refreshSourceControls()
+        youtubeEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
+            if (!updatingSourceControls) {
+                ScrollBlockerSettings.setAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE, enabled)
+            }
+        }
         instagramEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
             if (!updatingSourceControls) {
                 ScrollBlockerSettings.setAppEnabled(
@@ -124,6 +131,8 @@ class MainActivity : AppCompatActivity() {
         updatingSourceControls = true
         try {
             val app = ScrollBlockerSettings.TargetApp.INSTAGRAM
+            youtubeEnabledSwitch.isChecked =
+                ScrollBlockerSettings.isAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE)
             val appEnabled = ScrollBlockerSettings.isAppEnabled(this, app)
             instagramEnabledSwitch.isChecked = appEnabled
             instagramOptionsContainer.visibility = if (appEnabled) View.VISIBLE else View.GONE
