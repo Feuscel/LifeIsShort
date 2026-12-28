@@ -1,0 +1,48 @@
+name: Build one encrypted review bundle
+on:
+  push:
+    branches: [ci/42-bundle-review]
+    paths: [.github/workflows/review42.yml]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.repository == 'Feuscel/LifeIsShort'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_VERSION_NAME: 1.4.0-rc.1
+      APP_VERSION_CODE: '8'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e009eca48c4cd19a831046ac7d7e0e6d149f305
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: ./gradlew --no-daemon testDebugUnitTest lintDebug bundleRelease
+      - name: Sign review bundle and encrypt for delivery
+        env:
+          STORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/store" "$dir/review.aab" "$dir/public.pem"' EXIT
+          printf '%s' "$STORE" | base64 -d > "$dir/store"
+          jarsigner -keystore "$dir/store" -storepass:env STORE_PASS -keypass:env KEY_PASS -signedjar "$dir/review.aab" app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+          jarsigner -verify "$dir/review.aab"
+          sha256sum "$dir/review.aab"
+          echo 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVIVENDQW9XZ0F3SUJBZ0lVQy90RkFlNGt0eittY2NpbW5WSS80V0ZVZjM4d0RRWUpLb1pJaHZjTkFRRUwKQlFBd0hqRWNNQm9HQTFVRUF3d1RURWxUSUhKbGRtbGxkeUJrWld4cGRtVnllVEFlRncweU5qRXlNamd5TVRFMApOREZhRncweU5qRXlNekF5TVRFME5ERmFNQjR4SERBYUJnTlZCQU1NRTB4SlV5QnlaWFpwWlhjZ1pHVnNhWFpsCmNua3dnZ0dpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FEMFAyeTZNcUtVeXd0Tm9yVGgKRHd2VEcrQWY5dEl4Qnh5Z0Z0YzVPLzdFU2QwOGRIVUNRZUM4OU1pSmZBeFVzam5rMEtZeWtjbVdLaVo0VVVmdQpkcnF3SWFGaEs1bkE0K3FQQlFjd2s5OHUxZExETEpDM29TMEdybWdQT05BSFYrRnVtbForWWlkcDN4cVNONm9XCnVDUEhHWlBvZ1pqM1hvTitkT2hYclVQZkQ4UVhZN2Vib2pPeFBwUmhibkdKSVRjbmJKUS80RzlxWVVqQ21iTTAKYVBRYmFaRm1YbEFzNlJHTTNKY3Jya3VyK00wVi8waXFpNktJVUxBbjhpZGEvd0FYOC9LQVlHU0VjbEV0aVFhZQo2aUJPVkNMRzQ4KzFGMXAxbU9zOUdrUDd3anBpOEtSRFl2SWt4STRDZ09OVGkwYS9YMjVvcVhVM2pVeVJUZ2lyCnJNSUpabVF6QzBBVmdyTmowZ0JibmxNaXEyTXdKNjdoSzVvTUk4eHNNNzU3ZFNya2xHR3dpK3hpNy9WRUlWRGMKbVVRY3hNRVQyZzYzSjA2eXBSVjBlVjRYN3pYWkVtMmc5aHJ6QXhXQWRLMzQ1ckx5UWlTeFNWNnp6Vnd0UlZvbgphNmNoUG1KS2NsQ2xYZjF5SGlYVWx2WDR4SkdLdWtkaW9UYlIxSTlORU5QWjd5MENBd0VBQWFOVE1GRXdIUVlEClZSME9CQllFRklXUjRnbktlWDg2eTV0NVhNTGJra0JQTWtvYU1COEdBMVVkSXdRWU1CYUFGSVdSNGduS2VYODYKeTV0NVhNTGJra0JQTWtvYU1BOEdBMVVkRXdFQi93UUZNQU1CQWY4d0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dHQgpBTDZzMzRaVWFrNEQ4YWRxbFVUdmFVcWFnVUtNc1ZxMEd5cDBHUkI4UUpERHpLd1ZuTHhkeW15bXBIVWNUaGJCClZTaDlhRWhMdDUxTmk1anNpaDQ4LzFFdEJnZldYRTVRbjdoSmVWMFRHdVVWMXMrUmlkWlN3Y1dleG0yNzhXbW4KaDZXdi9FUEdhMVB3SUhjTEpYc0lBOGxxNnAxQldiVVNCd2dSRG9DZUZYNlNSK2hmTGtpOWh3d2dHNjZGV3hRZwo2K0tiNkVGTVRFeTVMYU1Qdm4wMk5PT2ZnTzBseGpUeEJHSzlJZllTU3VUMElNU2NqZXNoelB6dlV1c09YUzU2CmlML2tWRGZFRWdJSXhrbFZwZDFzQkF3TDNZME8xTXV3bytsTm8xaVQzb0UzT1BlVDN2cm9aRnhIRmxWVTBtK28KSEtMSGh6dW1TWGhHTjgrcW5LY2ZST0dObWR3Q0dPZGJ6NENiRWRhSXR3aWdnZzdPdllhMFJVcFRKY28wVUlwcAp5amhkMm1QajVTQng1b2ZKVnRKODFUc29ieWV1OGZPVThDVFVYS1VLRkNYZm14YTNSQ1RYVXBMdlpWK09kNkpNClJsZVJMMlQxcG1FRFJYNXcwWSt0Y2g2aUlsb3pnaWVhcVdXNmcxOTZ2UXBNZDQwc3I1TmFQeG9lOFBNTkZ2cUYKMWc9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==' | base64 -d > "$dir/public.pem"
+          openssl cms -encrypt -binary -aes-256-cbc -in "$dir/review.aab" -outform DER -out review.cms "$dir/public.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-review
+          path: review.cms
+          retention-days: 1
+          if-no-files-found: error
