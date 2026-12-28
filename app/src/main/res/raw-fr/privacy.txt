@@ -1,0 +1,19 @@
+LifeIsShort (LIS) par Feuscel
+
+Accès à l’écran
+
+L’accessibilité Android peut donner accès au contenu de l’écran et permettre des actions dans d’autres applis. Une fois votre consentement donné et le service activé, LifeIsShort identifie l’appli active pour détecter les changements. Dans les applis compatibles que vous activez, le service utilise les commandes visibles, leurs identifiants et les libellés de navigation TikTok pour repérer les fils sélectionnés. Il peut revenir en arrière, ouvrir l’accueil Instagram ou la boîte de réception TikTok.
+
+LifeIsShort traite ces informations en mémoire sur votre appareil. Le contenu de l’écran n’est ni enregistré ni partagé. La version distribuée ne demande pas l’autorisation d’accéder à Internet et ne contient ni publicité ni outil d’analyse. Aucun compte n’est nécessaire et aucune donnée n’est envoyée au développeur. Les liens externes s’ouvrent dans votre navigateur et la politique de confidentialité du site consulté s’applique.
+
+Conservation et suppression
+
+LifeIsShort conserve vos choix de fils et votre consentement dans l’espace privé de l’appli. Selon les paramètres de votre appareil, Android peut sauvegarder vos choix ou les transférer vers un autre appareil. Le consentement est exclu des sauvegardes et des transferts. Effacer les données de l’appli ou la désinstaller supprime les préférences locales. Vous pouvez gérer les sauvegardes existantes dans les paramètres Android.
+
+Vos choix
+
+Appuyez ici sur « Retirer mon consentement » pour arrêter le traitement du contenu de l’écran. Pour révoquer l’accès accordé par Android, désactivez LifeIsShort dans Paramètres → Accessibilité. Vos choix de fils sont conservés dans les deux cas.
+
+Questions sur la confidentialité
+
+Contactez Feuscel à l’adresse contact@feuscel.dev. Limitez votre message aux informations nécessaires pour répondre à votre question. N’envoyez aucun contenu privé affiché à l’écran.

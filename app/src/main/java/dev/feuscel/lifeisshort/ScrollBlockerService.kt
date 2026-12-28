@@ -46,32 +46,41 @@ class ScrollBlockerService : AccessibilityService() {
             return
         }
 
-        val root = rootInActiveWindow ?: return
-        try {
-            if (root.packageName?.toString() != packageName) {
-                reset(app)
-                return
+        // Obtaining an active window can require a cross-process call. Skip it
+        // entirely when the user has left the master switch on but cleared all feeds.
+        when (app) {
+            TargetApp.INSTAGRAM -> {
+                val config = ScrollBlockerSettings.blockingConfiguration(this, app)
+                if (!config.enabled || config.blockedSources.isEmpty()) return navigation.reset()
+                withActiveRoot(app, packageName) { handleInstagram(it, windowChanged, config) }
             }
-            when (app) {
-                TargetApp.INSTAGRAM -> handleInstagram(root, windowChanged)
-                TargetApp.TIKTOK -> handleTikTok(root)
-                TargetApp.YOUTUBE -> {
-                    if (shorts.shouldGoBack(root.windowId) { id -> hasVisibleView(root, id) }) {
-                        goBack(root, app)
-                    }
+            TargetApp.TIKTOK -> {
+                val blocked = ScrollBlockerSettings.tikTokFeeds(this)
+                if (blocked.isEmpty()) return tikTok.reset()
+                withActiveRoot(app, packageName) { handleTikTok(it, blocked) }
+            }
+            TargetApp.YOUTUBE -> withActiveRoot(app, packageName) { root ->
+                if (shorts.shouldGoBack(root.windowId) { id -> hasVisibleView(root, id) }) {
+                    goBack(root, app)
                 }
             }
+        }
+    }
+
+    private inline fun withActiveRoot(
+        app: TargetApp,
+        packageName: String?,
+        inspect: (AccessibilityNodeInfo) -> Unit
+    ) {
+        val root = rootInActiveWindow ?: return
+        try {
+            if (root.packageName?.toString() == packageName) inspect(root) else reset(app)
         } finally {
             root.recycle()
         }
     }
 
-    private fun handleTikTok(root: AccessibilityNodeInfo) {
-        val blocked = ScrollBlockerSettings.tikTokFeeds(this)
-        if (blocked.isEmpty()) {
-            tikTok.reset()
-            return
-        }
+    private fun handleTikTok(root: AccessibilityNodeInfo, blocked: Set<TikTokFeed>) {
         TikTokWindow(root).inspect { screen, inbox ->
             if (!tikTok.shouldOpenInbox(screen, blocked, SystemClock.uptimeMillis())) return@inspect
             val active = rootInActiveWindow ?: return@inspect
@@ -97,12 +106,11 @@ class ScrollBlockerService : AccessibilityService() {
         }
     }
 
-    private fun handleInstagram(root: AccessibilityNodeInfo, windowChanged: Boolean) {
-        val configuration = ScrollBlockerSettings.blockingConfiguration(this, TargetApp.INSTAGRAM)
-        if (!configuration.enabled || configuration.blockedSources.isEmpty()) {
-            navigation.reset()
-            return
-        }
+    private fun handleInstagram(
+        root: AccessibilityNodeInfo,
+        windowChanged: Boolean,
+        configuration: BlockingConfiguration
+    ) {
         val state = inspectInstagramWindow(root)
         val redirect = navigation.decide(
             configuration,
@@ -157,7 +165,9 @@ class ScrollBlockerService : AccessibilityService() {
         var directTabSelected = false
         var otherTabSelected = false
         var directMessageMarkerVisible = false
-        val visibleResourceIds = mutableListOf<String>()
+        val visibleResourceIds = if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            mutableListOf<String>()
+        } else null
 
         fun visit(node: AccessibilityNodeInfo, selectedAncestor: Boolean) {
             if (visitedNodes++ >= MAX_VISITED_NODES) return
@@ -165,7 +175,6 @@ class ScrollBlockerService : AccessibilityService() {
             val selectedInPath = selectedAncestor || node.isSelected
             val fullId = node.viewIdResourceName.orEmpty()
             val id = fullId.substringAfterLast('/')
-            val normalizedId = id.lowercase()
 
             if (node.isVisibleToUser) {
                 if (id == REELS_VIEWER_ID) reelsViewerVisible = true
@@ -173,14 +182,15 @@ class ScrollBlockerService : AccessibilityService() {
                 if (id == HOME_TAB_ID && selectedInPath) homeTabSelected = true
                 if (id in DIRECT_TAB_IDS && selectedInPath) directTabSelected = true
                 if (selectedInPath && id.endsWith("_tab") &&
-                    id !in setOf(REELS_TAB_ID, HOME_TAB_ID) && id !in DIRECT_TAB_IDS
+                    id != REELS_TAB_ID && id != HOME_TAB_ID && id !in DIRECT_TAB_IDS
                 ) {
                     otherTabSelected = true
                 }
-                if (DIRECT_MESSAGE_ID_MARKERS.any(normalizedId::contains)) {
+                val normalizedId = id.lowercase()
+                if (!directMessageMarkerVisible && DIRECT_MESSAGE_ID_MARKERS.any(normalizedId::contains)) {
                     directMessageMarkerVisible = true
                 }
-                if (visibleResourceIds.size < MAX_DIAGNOSTIC_IDS &&
+                if (visibleResourceIds != null && visibleResourceIds.size < MAX_DIAGNOSTIC_IDS &&
                     (normalizedId.contains("direct") || normalizedId.contains("thread") ||
                         normalizedId.contains("message") || normalizedId.contains("inbox") ||
                         id == HOME_TAB_ID || id == REELS_TAB_ID)
@@ -209,7 +219,7 @@ class ScrollBlockerService : AccessibilityService() {
             otherTabSelected -> ScreenContext.OTHER
             else -> ScreenContext.UNKNOWN
         }
-        logSourceDiagnostics(context, reelsViewerVisible, visibleResourceIds)
+        if (visibleResourceIds != null) logSourceDiagnostics(context, reelsViewerVisible, visibleResourceIds)
         return InstagramWindowState(reelsViewerVisible, context)
     }
 

@@ -151,21 +151,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPrivacy() {
         val builder = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.privacy)
-            .setMessage(resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() })
-            .setNeutralButton(R.string.privacy_online) { _, _ ->
-                val url = getString(R.string.privacy_url).toUri()
-                openSetupPage(Intent(Intent.ACTION_VIEW, url), R.string.privacy_browser_unavailable)
-            }
-            .setPositiveButton(R.string.guide_close, null)
-        if (ScreenConsent.granted(this)) {
-            builder.setNegativeButton(R.string.withdraw) { _, _ ->
-                ScreenConsent.set(this, false)
+        val content = layoutInflater.cloneInContext(builder.context).inflate(R.layout.privacy_content, null)
+        content.findViewById<TextView>(R.id.policyText).text =
+            resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
+        content.findViewById<Button>(R.id.onlinePolicy).setOnClickListener {
+            val url = getString(R.string.privacy_url).toUri()
+            openSetupPage(Intent(Intent.ACTION_VIEW, url), R.string.privacy_browser_unavailable)
+        }
+        content.findViewById<Button>(R.id.withdrawConsent).apply {
+            visibility = if (ScreenConsent.granted(this@MainActivity)) View.VISIBLE else View.GONE
+            setOnClickListener {
+                privacyDialog?.dismiss()
+                ScreenConsent.set(this@MainActivity, false)
                 reminder.dismissForVisit()
                 refreshPermissionStatus()
             }
         }
-        privacyDialog = builder.show()
+        privacyDialog = builder
+            .setTitle(R.string.privacy)
+            .setView(content)
+            .setPositiveButton(R.string.guide_close, null)
+            .show()
     }
 
     private fun showSetupGuide() {
@@ -216,7 +222,7 @@ class MainActivity : AppCompatActivity() {
             if (accessibilityEnabled) View.GONE else View.VISIBLE
 
         findViewById<Button>(R.id.setupGuideButton).visibility =
-            if (accessibilityEnabled) View.GONE else View.VISIBLE
+            if (bound) View.GONE else View.VISIBLE
 
         val guide = supportFragmentManager.findFragmentByTag(AccessibilityGuide.TAG) as? AccessibilityGuide
         if (guide != null) {
@@ -248,14 +254,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
         content.findViewById<Button>(R.id.reminderGuide).apply {
-            if (fromGuide) visibility = View.GONE
+            if (fromGuide || isScrollBlockerAccessibilityEnabled()) visibility = View.GONE
             setOnClickListener {
                 reminderDialog?.dismiss()
                 showSetupGuide()
             }
         }
+        content.findViewById<Button>(R.id.reminderPrivacy).setOnClickListener { showPrivacy() }
         reminderDialog = builder
-            .setTitle(R.string.accessibility_reminder_title)
+            .setTitle(if (isScrollBlockerAccessibilityEnabled()) R.string.review_access else R.string.accessibility_reminder_title)
             .setView(content)
             .setNegativeButton(R.string.not_now) { _, _ -> reminder.dismissForVisit() }
             .setOnCancelListener { reminder.dismissForVisit() }

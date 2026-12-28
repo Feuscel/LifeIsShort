@@ -3,7 +3,7 @@
     <string name="guide_close">Close</string>
     <string name="guide_access">Accessibility lets LifeIsShort read your screen and interact with apps. Enable it only if you trust this copy.</string>
     <string name="guide_access_title">Turn on LifeIsShort</string>
-    <string name="guide_access_step">In Accessibility, tap LifeIsShort under downloaded or installed apps. Try the switch and review the warning.</string>
+    <string name="guide_access_step">Review screen access in LIS and choose Agree and open settings. In Accessibility, find LifeIsShort under downloaded or installed apps. Review the system warning before turning it on.</string>
     <string name="guide_open_accessibility">Open Accessibility</string>
     <string name="guide_restricted_title">Restricted setting?</string>
     <string name="guide_restricted_step">Dismiss the warning. In App info, tap More (⋮) → Allow restricted settings if available. Confirm, then turn on LifeIsShort in Accessibility.</string>

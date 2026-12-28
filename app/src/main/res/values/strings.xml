@@ -8,7 +8,7 @@
     <string name="not_now">Not now</string>
     <string name="service_on">Accessibility service is on</string>
     <string name="service_off">Accessibility is off. Blocking is paused.</string>
-    <string name="accessibility_permission_button">Open settings</string>
+    <string name="accessibility_permission_button">Review access</string>
     <string name="feeds_title">Feeds to block</string>
     <string name="instagram_reels">Instagram Reels</string>
     <string name="youtube_shorts">YouTube Shorts</string>
@@ -36,7 +36,8 @@
     <string name="consent_required">Blocking paused. Review screen access to start.</string>
     <string name="privacy">Privacy policy</string>
     <string name="withdraw">Withdraw consent</string>
-    <string name="privacy_online">Web</string>
+    <string name="privacy_online">Read online</string>
     <string name="privacy_url" translatable="false">https://lis.feuscel.dev/privacy/</string>
     <string name="privacy_browser_unavailable">No browser available. The privacy policy is available offline in LIS.</string>
+    <string name="review_access">Review screen access</string>
 </resources>
