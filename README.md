@@ -31,6 +31,8 @@ LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App
 3. Find LifeIsShort in the list of installed services, review Android’s permission notice and enable the service.
 4. Return to LifeIsShort and choose your feeds. Turn off an app’s switch to pause blocking for that app.
 
+While the service is off, LifeIsShort reminds you each time you open it. Tap **Not now** to adjust your choices without enabling blocking.
+
 <details>
 <summary>Verify the download</summary>
 
