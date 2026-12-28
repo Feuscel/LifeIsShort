@@ -2,8 +2,6 @@
 
 LifeIsShort is an Android app that helps you avoid Instagram Reels by blocking the Reels tab and Reels opened from selected parts of Instagram. Choose whether to block Reels from the Home feed, the Reels tab, and Direct Messages.
 
-LifeIsShort is an independent, unofficial project and is not affiliated with, endorsed by, or sponsored by Instagram or Meta.
-
 ## How it works
 
 With all three sources selected, LifeIsShort blocks every detected Reel, including viewers with an unknown source. With fewer selected, it blocks only recognized sources you selected. See the [Instagram test plan](INSTAGRAM_TESTING.md).
