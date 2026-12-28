@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="logo.png" width="100" alt="LifeIsShort hourglass">
+  <img src="logo.svg" width="100" alt="LifeIsShort — black hourglass with an ivory upward arrow on red">
   <h1>LifeIsShort</h1>
   <p><strong>Open the app for a reason. Leave when you’re done.</strong></p>
   <p>
