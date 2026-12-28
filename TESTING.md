@@ -17,6 +17,7 @@ Use a test account and record the app version, Android version and device model.
 2. Decline the reminder. Open the service panel action and decline again. In the setup guide, tap **Open Accessibility** and cancel. Check that Android settings did not open and no feed redirects.
 3. Accept with Android access already enabled. Check that blocking starts and the guide closes. Verify consent persists across process restarts.
 4. Open **Privacy policy** offline. Withdraw consent. With the Android switch still on, check that access is paused after a restart. Confirm your switches are unchanged. Restore preferences to a second test device and check consent is absent.
+5. Tap **Web** in the policy dialog. Verify the browser opens https://lis.feuscel.dev/privacy/ and consent is unchanged. With no browser, confirm LIS shows an error and the offline policy can still be opened.
 
 ## Accessibility reminder
 
