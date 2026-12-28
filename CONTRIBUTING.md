@@ -2,6 +2,12 @@
 
 Thanks for considering a contribution. Issues and pull requests should be written in English so they can be reviewed consistently.
 
+## Pick a first contribution
+
+- **Test a feed.** Follow [one test case](TESTING.md) and report what happened. Include the app version and enabled switches.
+- **Improve setup.** Tell us which step was confusing and what you expected to see.
+- **Add a feed.** Start with a feature request describing how to enter the viewer, where Back should land and which nearby screens should stay open.
+
 ## Before you start
 
 - Search existing issues and pull requests to avoid duplicating work.
@@ -15,15 +21,27 @@ Thanks for considering a contribution. Issues and pull requests should be writte
 Use Android Studio or a local JDK 25 installation with Android SDK Platform 37. The repository includes the Gradle wrapper, so use `./gradlew` rather than installing Gradle separately.
 On Windows, use `gradlew.bat` in place of `./gradlew`.
 
-Useful checks:
+Fork the project, clone your fork and create a branch using the issue number. Run the same checks as CI from the repository root.
 
 ```sh
-./gradlew lintDebug
+./gradlew testDebugUnitTest lintDebug
 ./gradlew assembleDebug assembleDebugAndroidTest
-./gradlew connectedDebugAndroidTest
+./gradlew connectedDebugAndroidTest  # requires a device or emulator
 ```
 
-Instrumented tests require a connected Android device or emulator. Changes to accessibility behavior should be tested against the relevant Instagram flows when possible; include the Android and Instagram versions used in the pull request description, without sharing private screen contents.
+Instrumented tests require a connected Android device or emulator. Changes to accessibility behavior should be tested against the relevant app flows when possible; include the Android and target app versions used in the pull request description, without sharing private screen contents.
+
+## Where to make changes
+
+| Change | Starting point |
+| --- | --- |
+| App switches and descriptions | `MainActivity.kt`, `activity_main.xml`, `strings.xml` |
+| Saved choices and migration | `ScrollBlockerSettings.kt` |
+| Package routing and accessibility actions | `ScrollBlockerService.kt` |
+| Navigation decisions | `InstagramNavigation.kt`, `YouTubeShorts.kt`, `ScrollBlockingPolicy.kt` |
+| Regression tests | `app/src/test` for logic, `app/src/androidTest` for device behavior |
+
+For a new feed, keep detection specific to its app. Use visible structure and IDs, avoid user text, and test that ordinary content stays open. Check repeated events and app switches before requesting review.
 
 ## Pull requests
 

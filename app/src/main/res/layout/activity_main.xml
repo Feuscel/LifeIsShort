@@ -341,6 +341,32 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            app:cardBackgroundColor="?attr/colorSurfaceVariant"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="?attr/colorOutline"
+            app:strokeWidth="1dp">
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/youtubeEnabledSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_shorts"
+                android:drawablePadding="14dp"
+                android:minHeight="88dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
+                android:text="@string/youtube_block_shorts"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                app:thumbTint="@color/source_switch_thumb_tint"
+                app:trackTint="@color/source_switch_track_tint" />
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

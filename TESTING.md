@@ -1,0 +1,72 @@
+# Test vertical video blocking
+
+Run the [development checks](CONTRIBUTING.md#development-setup) first.
+Use a test account and record the app version, Android version and device model.
+
+## Accessibility reminder
+
+1. Disable the LifeIsShort service. Open the app and confirm a single **Blocking is off** dialog appears, even if another accessibility service is active.
+   Check that the popup stays sharp over blurred settings on Android 12+ with hardware acceleration, or over a darkened screen on older devices. Dismiss it and verify the settings immediately return to normal.
+2. Tap **Not now**, change a switch and rotate the phone. The dialog should stay dismissed. Press Home and reopen LifeIsShort. The reminder should return.
+3. Tap **Open Accessibility settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Enabled** and the reminder should stay hidden on subsequent opens.
+4. Disable the service again and reopen LifeIsShort. Verify that Back dismisses the reminder without closing the app.
+
+## YouTube Shorts
+
+1. On a fresh install or upgrade, confirm **Block YouTube Shorts** is off.
+   Opening a Short should work normally.
+2. Enable the switch with the accessibility service active. Open a Short from
+   the Shorts tab, Home, search, a channel and a shared link. Expect one Back
+   action per detected viewer. A direct link may return to the previous app.
+3. Play a regular video, enter full screen, browse subscriptions and scroll
+   past a Shorts shelf. All should stay open.
+4. Switch apps during a redirect. Verify the destination stays open. Return
+   to YouTube and open a second Short to check that blocking resumes.
+5. Turn off YouTube blocking. Confirm the change survives a restart and
+   leaves all other switches unchanged. Repeat with both apps enabled.
+
+## Instagram Reels
+
+Target Instagram 460.0.0.45.74 first. Record the Android version, device model,
+Instagram version, LifeIsShort commit, switch settings and observed navigation.
+Keep messages, account names and screenshots with personal details out of reports.
+
+### Expected behavior
+
+Enable the accessibility service and Instagram blocking. Run the first three
+rows for each of the eight combinations of Home, Reels tab and DM settings.
+
+| Action | Selected | Unselected |
+| --- | --- | --- |
+| Open a Reel from Home | Return to feed once | Viewer stays open |
+| Tap or swipe into the Reels tab | Return to Home | Stay on tab |
+| Open a Reel in a conversation | Return to that conversation once | Viewer stays open |
+
+With all three selected, also open a Reel from Explore, a profile and an
+external link. Every detected viewer should close. With partial blocking,
+viewers with no recognized source should stay open.
+
+### Regression checks
+
+1. Open a second blocked Reel immediately after returning. Confirm both close
+   and Back never takes you out of the conversation or feed.
+2. Switch from the blocked tab to a profile or conversation during redirection.
+   Wait two seconds and scroll. Confirm no delayed jump to Home.
+3. Switch apps while opening a Reel. Check that the other app stays in place.
+4. Browse photos, ordinary videos, Stories, comments and message threads.
+   None should trigger a redirect.
+5. Pause blocking and reopen each source. Repeat with all sources turned off.
+   Re-enable DM only and verify that the previous source is forgotten.
+6. Restart the phone and verify service status and saved switches.
+
+## Before supporting another app
+
+Run the Gradle checks in CONTRIBUTING.md and the device matrix above. If a
+viewer is missed, compare the debug build's ScrollBlockerService structural
+diagnostics with the expected context. Add a regression test for the observed
+structure before changing detection. Avoid matching localized labels or text.
+
+Keep each app’s navigation state isolated. For the next app, define its sources
+and expected exits first, route events by package, and give it independent
+settings, screen detection and navigation tests. Repeat all existing checks
+after routing changes.

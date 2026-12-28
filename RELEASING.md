@@ -1,0 +1,17 @@
+# Publishing a signed Android release
+
+Release APKs are signed with the project's release key. Keep the original release keystore backed up securely. The workflow uses these repository Actions secrets under **Settings → Secrets and variables → Actions**:
+
+- `RELEASE_KEYSTORE_BASE64`: the keystore file encoded as base64.
+- `RELEASE_STORE_PASSWORD`: the keystore password.
+- `RELEASE_KEY_ALIAS`: the key alias.
+- `RELEASE_KEY_PASSWORD`: the key password.
+
+For example, create a JKS keystore with `keytool -genkeypair -keystore lifeisshort-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias lifeisshort`. Encode the file with `base64 lifeisshort-release.jks > lifeisshort-release.jks.base64`, then securely transfer that file's contents and the passwords into the Actions secrets. Keep secure offline backups of the keystore and credentials; never commit them or put them in an issue, pull request, or build log. Losing the key prevents future APK updates from being installable over existing installs.
+
+Tags must use the `vMAJOR.MINOR.PATCH` format (for example, `v1.0.0`). The release workflow uses its GitHub Actions run number for Android's monotonically increasing version code.
+
+Merge the reviewed PR and wait for Android verification on main. Push a fresh
+version tag on that exact commit to trigger [the release workflow](.github/workflows/release.yml).
+Confirm its signature and checksum steps pass and both the APK and checksum
+appear on GitHub Releases. Never upload an unsigned build or reuse a tag.

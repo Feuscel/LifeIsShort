@@ -1,12 +1,15 @@
 <resources>
     <string name="app_name">LifeIsShort</string>
-    <string name="accessibility_service_name">LifeIsShort Reels Blocker</string>
-    <string name="accessibility_service_description">Monitors Instagram navigation to detect and block Reels. The service reads Instagram UI structure and view IDs to identify Reels viewers and navigation tabs. It does not read message content or collect or transmit data. It does not inspect other apps.</string>
+    <string name="accessibility_service_name">LifeIsShort</string>
+    <string name="accessibility_service_description">For apps you enable, LifeIsShort checks visible screen structure and view IDs to block Instagram Reels or YouTube Shorts. It can tap Home in Instagram or go back. It does not read messages or send data.</string>
+    <string name="accessibility_reminder_title">Blocking is off</string>
+    <string name="accessibility_reminder_message">To block the feeds you selected, turn on LifeIsShort in Android’s Accessibility settings. The service uses screen structure to detect feeds and go back or tap Home.</string>
+    <string name="not_now">Not now</string>
     <string name="accessibility_permission_title">Accessibility service</string>
     <string name="accessibility_permission_enabled">Enabled</string>
     <string name="accessibility_permission_disabled">Not enabled</string>
     <string name="accessibility_permission_button">Open Accessibility settings</string>
-    <string name="blocker_description">Choose where Instagram Reels should be blocked. Blocked Reels return to the screen they came from.</string>
+    <string name="blocker_description">Cut down on doomscrolling. Choose which vertical video feeds to block.</string>
     <string name="block_sources_title">Block Reels from</string>
     <string name="home_feed_title">Home feed</string>
     <string name="home_feed_description">Reels opened while browsing your feed</string>
@@ -19,9 +22,10 @@
     <string name="source_status_blocked">Blocked</string>
     <string name="source_status_allowed">Allowed</string>
     <string name="source_switch_accessibility">%1$s: %2$s</string>
+    <string name="youtube_block_shorts">Block YouTube Shorts</string>
     <string name="instagram_app_name">Instagram</string>
     <string name="instagram_badge_text">IG</string>
-    <string name="instagram_blocking_enabled">Reels and feed blocking</string>
+    <string name="instagram_blocking_enabled">Block Reels by source</string>
     <plurals name="source_selection_summary">
         <item quantity="one">%1$d of %2$d source blocked</item>
         <item quantity="other">%1$d of %2$d sources blocked</item>

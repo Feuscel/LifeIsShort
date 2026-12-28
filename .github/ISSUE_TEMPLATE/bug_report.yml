@@ -34,9 +34,9 @@ body:
     validations:
       required: true
   - type: input
-    id: instagram-version
+    id: target-app-version
     attributes:
-      label: Instagram version
+      label: Affected app and version
       description: Include this if the issue involves screen detection.
     validations:
       required: false

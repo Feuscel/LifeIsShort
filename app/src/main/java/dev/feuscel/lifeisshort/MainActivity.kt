@@ -2,7 +2,11 @@ package dev.feuscel.lifeisshort
 
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.ColorStateList
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -10,16 +14,22 @@ import android.widget.Button
 import android.widget.TextView
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class MainActivity : AppCompatActivity() {
 
+    private val reminder by viewModels<AccessibilityReminder>()
+    private var reminderDialog: AlertDialog? = null
     private lateinit var accessibilityStatus: TextView
+    private lateinit var youtubeEnabledSwitch: MaterialSwitch
     private lateinit var instagramEnabledSwitch: MaterialSwitch
     private lateinit var instagramOptionsContainer: ViewGroup
     private lateinit var homeFeedSwitch: MaterialSwitch
@@ -44,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         accessibilityStatus = findViewById(R.id.accessibilityStatus)
+        youtubeEnabledSwitch = findViewById(R.id.youtubeEnabledSwitch)
         instagramEnabledSwitch = findViewById(R.id.instagramEnabledSwitch)
         instagramOptionsContainer = findViewById(R.id.instagramOptionsContainer)
         homeFeedSwitch = findViewById(R.id.homeFeedSwitch)
@@ -57,6 +68,11 @@ class MainActivity : AppCompatActivity() {
         sourceSummary = findViewById(R.id.sourceSummary)
 
         refreshSourceControls()
+        youtubeEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
+            if (!updatingSourceControls) {
+                ScrollBlockerSettings.setAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE, enabled)
+            }
+        }
         instagramEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
             if (!updatingSourceControls) {
                 ScrollBlockerSettings.setAppEnabled(
@@ -84,18 +100,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.accessibilitySettingsButton).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            openAccessibilitySettings()
         }
+    }
 
-        refreshPermissionStatus()
+    private fun openAccessibilitySettings() {
+        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     override fun onResume() {
         super.onResume()
-        if (::accessibilityStatus.isInitialized) {
-            refreshPermissionStatus()
-            refreshSourceControls()
-        }
+        refreshPermissionStatus()
+        refreshSourceControls()
+    }
+
+    override fun onStop() {
+        reminder.onStop(isChangingConfigurations)
+        reminderDialog?.dismiss()
+        reminderDialog = null
+        super.onStop()
     }
 
     private fun refreshPermissionStatus() {
@@ -106,6 +129,42 @@ class MainActivity : AppCompatActivity() {
         )
         findViewById<Button>(R.id.accessibilitySettingsButton).visibility =
             if (accessibilityEnabled) View.GONE else View.VISIBLE
+
+        if (!reminder.shouldShow(accessibilityEnabled)) {
+            reminderDialog?.dismiss()
+            reminderDialog = null
+        } else if (reminderDialog?.isShowing != true) {
+            reminderDialog = MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.accessibility_reminder_title)
+                .setMessage(R.string.accessibility_reminder_message)
+                .setPositiveButton(R.string.accessibility_permission_button) { _, _ ->
+                    openAccessibilitySettings()
+                }
+                .setNegativeButton(R.string.not_now) { _, _ -> reminder.dismissForVisit() }
+                .setOnCancelListener { reminder.dismissForVisit() }
+                .create()
+                .also { dialog ->
+                    styleReminderBackdrop(dialog)
+                    dialog.show()
+                }
+        }
+    }
+
+    private fun styleReminderBackdrop(dialog: AlertDialog) {
+        // The dialog has its own window, so only the settings screen is blurred.
+        val content = findViewById<View>(R.id.main)
+        val accelerated = applicationInfo.flags and ApplicationInfo.FLAG_HARDWARE_ACCELERATED != 0
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && accelerated) {
+            val radius = 18f * resources.displayMetrics.density
+            content.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
+            dialog.window?.setDimAmount(0.48f)
+            dialog.setOnDismissListener {
+                // A new visit may already have opened another dialog.
+                if (reminderDialog?.isShowing != true) content.setRenderEffect(null)
+            }
+        } else {
+            dialog.window?.setDimAmount(0.75f)
+        }
     }
 
     private fun updateSource(source: ScrollBlockerSettings.Source, blocked: Boolean) {
@@ -124,6 +183,8 @@ class MainActivity : AppCompatActivity() {
         updatingSourceControls = true
         try {
             val app = ScrollBlockerSettings.TargetApp.INSTAGRAM
+            youtubeEnabledSwitch.isChecked =
+                ScrollBlockerSettings.isAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE)
             val appEnabled = ScrollBlockerSettings.isAppEnabled(this, app)
             instagramEnabledSwitch.isChecked = appEnabled
             instagramOptionsContainer.visibility = if (appEnabled) View.VISIBLE else View.GONE
@@ -215,13 +276,17 @@ class MainActivity : AppCompatActivity() {
 
     /** Check this service specifically, rather than relying on another app's service. */
     private fun isScrollBlockerAccessibilityEnabled(): Boolean {
+        if (Settings.Secure.getInt(
+                contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0
+            ) == 0
+        ) return false
+
         val enabledServices = Settings.Secure.getString(
             contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
         ) ?: return false
         val expectedComponent = ComponentName(this, ScrollBlockerService::class.java)
-        val expectedShortName = expectedComponent.flattenToString()
         return enabledServices.split(':')
-            .any { it.equals(expectedShortName, ignoreCase = true) }
+            .any { ComponentName.unflattenFromString(it) == expectedComponent }
     }
 }

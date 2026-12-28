@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are intended for the latest published version of LifeIsShort. There is not yet a public release channel or canonical repository. Once the project is published, this policy should be updated with supported release details.
+Security fixes are intended for the latest published version of LifeIsShort. Find the current signed APK on [GitHub Releases](https://github.com/Feuscel/LifeIsShort/releases/latest).
 
 ## Reporting a vulnerability
 

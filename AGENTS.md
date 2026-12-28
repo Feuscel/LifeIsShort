@@ -2,10 +2,10 @@
 
 ## Project map and checks
 
-- This is a single-module Android app (`:app`), package `dev.feuscel.lifeisshort`. `MainActivity` owns the settings UI; `ScrollBlockerService` detects Instagram UI and applies blocking; `ScrollBlockerSettings` and `ScrollBlockingPolicy` hold preferences/migration and pure blocking rules.
+- This is a single-module Android app (`:app`), package `dev.feuscel.lifeisshort`. `MainActivity` owns the settings UI; `ScrollBlockerService` routes supported app events and applies blocking; `ScrollBlockerSettings` and `ScrollBlockingPolicy` hold preferences/migration and pure blocking rules.
 - Use the Gradle wrapper (`./gradlew`); builds require JDK 25 and Android SDK Platform 37 (minimum Android API 24). The wrapper pins Gradle 9.8.0.
 - CI-equivalent local verification: `./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest`. For one JVM test, use `./gradlew :app:testDebugUnitTest --tests 'dev.feuscel.lifeisshort.ScrollBlockingPolicyTest'`.
-- `connectedDebugAndroidTest` requires a connected device or emulator. For AccessibilityService changes, test relevant Android/Instagram flows on-device when available and include Android and Instagram versions in the PR.
+- `connectedDebugAndroidTest` requires a connected device or emulator. For AccessibilityService changes, test relevant target app flows on-device when available and include Android and target app versions in the PR.
 
 ## Issue and pull request workflow
 
@@ -16,5 +16,5 @@
 
 ## Accessibility and release constraints
 
-- The service identifies Instagram screens from visible UI structure/resource IDs; do not inspect or log message text. Do not claim its use prevents Android or Play Protect warnings about restricted settings.
+- The service identifies supported screens from visible UI structure/resource IDs; do not inspect or log message text. Do not claim its use prevents Android or Play Protect warnings about restricted settings.
 - Publish releases only through `.github/workflows/release.yml` using a new `vMAJOR.MINOR.PATCH` tag. Do not manually create a release or bypass signing, signature, or checksum verification. Confirm the workflow succeeded and both release assets are present before reporting publication; report missing secrets or permissions as blockers.
