@@ -1,0 +1,89 @@
+name: Android 17 device tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/android17.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  instrumentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Prepare disposable Android 17 device
+        run: |
+          sudo chown "$USER" /dev/kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-37.0;google_apis;x86_64'
+          "$tools/sdkmanager" "emulator" "$image"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo no | "$tools/avdmanager" create avd -n lis17 -k "$image" -d pixel_6 -p "$ANDROID_AVD_HOME/lis17.avd"
+          if [[ ! -f "$ANDROID_AVD_HOME/lis17.ini" ]]; then
+            echo "path=$ANDROID_AVD_HOME/lis17.avd" > "$ANDROID_AVD_HOME/lis17.ini"
+          fi
+          test -f "$ANDROID_AVD_HOME/lis17.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx lis17
+      - name: Run consent and migration tests
+        run: |
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd lis17 -no-window -no-audio -no-snapshot -gpu swiftshader -no-boot-anim > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'adb emu kill || true' EXIT
+          for attempt in {1..100}; do
+            if ! kill -0 "$pid"; then
+              tail -80 "$RUNNER_TEMP/emulator.log"
+              exit 1
+            fi
+            if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r") == 1 ]]; then break; fi
+            sleep 3
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell getprop ro.build.version.release
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 37
+          adb shell settings put system screen_off_timeout 1800000
+          for scale in window_animation transition_animation animator_duration; do
+            adb shell settings put global "${scale}_scale" 0
+          done
+          ./gradlew assembleDebug assembleDebugAndroidTest
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          ./gradlew connectedDebugAndroidTest
+      - name: Summarize test results
+        if: always()
+        run: |
+          shopt -s globstar nullglob
+          reports=(app/build/outputs/androidTest-results/connected/**/TEST-*.xml)
+          if (( ${#reports[@]} == 0 )); then
+            echo "No test reports. Check the emulator and Gradle logs."
+            exit 1
+          fi
+          grep -hE '<testsuite |<testcase |<failure|<error|ScreenConsentTest.kt:' "${reports[@]}" | cut -c1-300
+          grep -q '<testcase ' "${reports[@]}"
+      - name: Save instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android17-results
+          retention-days: 7
+          path: |
+            app/build/outputs/androidTest-results/connected/**/*.xml
+            app/build/reports/androidTests/connected/
