@@ -11,3 +11,10 @@ description: GitHub issues, gh CLI, pull requests, PR titles, Closes/Refs refere
 - PR titles must start with exactly one of `[FEATURE]`, `[BUGFIX]`, `[DOCS]`, or `[CHORE]`. Reference the earlier issue using `Closes #123` or `Refs #123`; `.github/workflows/pr-policy.yml` checks the category and that the issue predates the PR.
 - Before opening a PR, run checks relevant to the change, review the final diff, and complete `.github/PULL_REQUEST_TEMPLATE.md`.
 - Publish only through `.github/workflows/release.yml` with a new `vMAJOR.MINOR.PATCH` tag. Do not manually create releases or bypass signing, signature, or checksum verification. Confirm the workflow succeeded and both APK and checksum assets are present before reporting publication; report missing secrets or permissions as blockers.
+
+## Release checklist
+
+1. Compare the latest published tag with the intended commit on main. Confirm CI passed for that commit. Check that the release workflow passes the tag without its leading `v` as `APP_VERSION_NAME` and an increasing `APP_VERSION_CODE` to Gradle. Local debug builds can have different defaults.
+2. Review changes since the last release. Update README feature availability, setup steps, screenshots, release links and checksum examples as needed. Check TESTING.md and contribution instructions for affected flows. Keep unreleased features clearly labeled until publication. Include documentation changes in the release preparation PR or open a follow-up PR for an already published release.
+3. After the tag workflow succeeds, download the published APK and checksum. Run `sha256sum -c FILE.apk.sha256`, `apksigner verify --print-certs FILE.apk` and `aapt dump badging FILE.apk` using the actual filenames. Compare the package and signer with the previous signed release. Confirm the version code increased and the version name matches the tag without `v`.
+4. Check the release notes, download links and documentation against the published assets. Report the verified version name and code, any mismatches and outstanding documentation PRs. If verification fails, flag the release and investigate before recommending installation.
