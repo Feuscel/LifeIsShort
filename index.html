@@ -1,21 +1,51 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LifeIsShort | Privacy policy</title>
-<style>
-:root{color-scheme:light dark;font:115%/1.65 system-ui,sans-serif}
-body{max-width:39rem;margin:auto;padding:clamp(1rem,5vw,4rem) 1.25rem 4rem}
-h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(2rem,7vw,3rem);margin:.4em 0}h2{font-size:1.36rem;margin-top:1.8em}
-header{border-top:.4rem solid #f43c35;padding-top:1rem}
-a{color:inherit;text-underline-offset:.2em;overflow-wrap:anywhere}
-</style>
-<main><header>LifeIsShort (LIS) by Feuscel<h1>Privacy policy</h1></header>
-<h2>Screen access</h2>
-<p>Android accessibility access can expose screen content and allow actions in other apps. After you agree and enable the service, LifeIsShort checks the active app to detect changes. In supported apps you enable, it uses visible controls, view identifiers and TikTok navigation labels to recognize the feeds you select. It can go back, select Instagram Home or open TikTok Inbox.</p>
-<p>LifeIsShort processes this information in memory on your device. It does not save or share screen content. The release app has no Internet permission, advertising or analytics. It has no accounts and sends no data to the developer. Opening an external help link uses your browser and the destination site’s privacy policy applies.</p>
-<h2>Storage and deletion</h2>
-<p>LifeIsShort stores feed choices and consent in private app storage. Android may back up or transfer your choices under your device settings. Consent is excluded from backup and transfer. Clearing app storage or uninstalling removes local preferences. Manage any existing backups in Android settings.</p>
-<h2>Your choices</h2>
-<p>Use Withdraw consent here to stop processing screen content. To revoke Android access, turn off LifeIsShort in Settings → Accessibility. Neither action deletes your feed choices.</p>
-<h2>Privacy questions</h2>
-<p>Contact Feuscel at <a href="mailto:contact@feuscel.dev">contact@feuscel.dev</a>. Include only what is needed to answer your question. Do not send private screen content.</p>
-</main></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeIsShort — Take a break from short videos on Android</title>
+<meta name="description" content="Block selected Instagram Reels, YouTube Shorts and TikTok feeds on Android. Keep your messages and regular videos. Free and open source.">
+<meta name="theme-color" content="#fff9ee">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+<a class="brand" href="./"><img src="logo.svg" width="40" height="40" alt="">LifeIsShort</a>
+<nav aria-label="Main"><a href="#setup">Setup</a><a href="privacy/">Privacy</a><a href="https://github.com/Feuscel/LifeIsShort">GitHub</a></nav>
+</header>
+<main>
+<section class="hero">
+<div>
+<p class="label"><span></span> Free &amp; open source · Android</p>
+<h1>Keep the chats.<br><em>Skip the scroll.</em></h1>
+<p class="intro">Choose which Reels, Shorts and TikTok feeds to block. Keep messaging friends and watching the videos you came for.</p>
+<a class="button" href="https://github.com/Feuscel/LifeIsShort/releases/latest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Get the Android APK</a>
+<p class="note">Android 7.0+ · Download from GitHub</p>
+</div>
+<figure>
+<div class="scene">
+<img class="phone" width="1080" height="1920" src="1.png" alt="LIS settings with Instagram Home and Reels blocked and Direct Messages allowed">
+<svg class="rays" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="7" aria-hidden="true"><path d="M32 58 7 28M61 40 56 6M22 84 2 80"/></svg>
+</div>
+<figcaption><a href="2.png">See TikTok controls in dark mode</a></figcaption>
+</figure>
+</section>
+<section class="feeds" aria-label="Supported feeds">
+<article><h2>Instagram Reels</h2><p>Block Reels from Home and the Reels tab. Leave Direct Messages off to watch clips friends send you.</p></article>
+<article><h2>YouTube Shorts</h2><p>Exit the Shorts viewer automatically. Regular videos and subscriptions stay available.</p></article>
+<article><h2>TikTok</h2><p>Choose For You, Following or Friends. When a selected feed opens, LIS takes you to Inbox.</p></article>
+</section>
+<section id="setup">
+<h2>Set up LifeIsShort</h2>
+<ol>
+<li>Install the signed APK from <a href="https://github.com/Feuscel/LifeIsShort/releases/latest">GitHub Releases</a>. If Play Protect blocks it, stop and keep protection on.</li>
+<li>Open LIS and review the <a href="privacy/">privacy policy</a>. Enable LifeIsShort in Android Accessibility only if you trust the app.</li>
+<li>Choose the feeds to block. Change your choices anytime or turn the service off in Android Settings.</li>
+</ol>
+<details><summary>What can LIS see?</summary><p>Accessibility gives LIS access to screen content and actions. It checks visible controls in supported apps and can go back, select Instagram Home or open TikTok Inbox. Processing happens on your device. LIS has no Internet permission.</p></details>
+<details><summary>Why do I still see thumbnails?</summary><p>LIS reacts when a supported viewer opens. Thumbnails can still appear, and app updates can change detection. <a href="https://github.com/Feuscel/LifeIsShort/issues">Report an issue</a> without including private content.</p></details>
+</section>
+</main>
+<footer><span>LifeIsShort by Feuscel</span><a href="privacy/">Privacy policy</a><a href="mailto:contact@feuscel.dev">Contact</a></footer>
+</body></html>
