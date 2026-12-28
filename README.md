@@ -24,10 +24,17 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 
 LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App updates sometimes change screen identifiers and break detection. [Report a missed feed or unexpected redirect](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml).
 
+<details>
+<summary>Preview the settings screen in light and dark mode (development build)</summary>
+
+![Light and dark settings showing accessibility status, Reels sources and the Shorts switch](docs/settings.png)
+
+</details>
+
 ## Get started
 
 1. On Android 7.0 or newer, download the signed APK from [Releases](https://github.com/Feuscel/LifeIsShort/releases/latest) and install it.
-2. Open LifeIsShort and tap **Open Accessibility settings**.
+2. Open LifeIsShort and tap **Open settings** (**Open Accessibility settings** on earlier builds).
 3. Find LifeIsShort in the list of installed services, review Android’s permission notice and enable the service.
 4. Return to LifeIsShort and choose your feeds. Turn off an app’s switch to pause blocking for that app.
 

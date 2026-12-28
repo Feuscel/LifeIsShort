@@ -3,26 +3,28 @@ package dev.feuscel.lifeisshort
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.content.res.ColorStateList
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
+import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,9 +37,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeFeedSwitch: MaterialSwitch
     private lateinit var reelsTabSwitch: MaterialSwitch
     private lateinit var directMessagesSwitch: MaterialSwitch
-    private lateinit var homeFeedStatus: TextView
-    private lateinit var reelsTabStatus: TextView
-    private lateinit var directMessagesStatus: TextView
     private lateinit var allSourcesButton: MaterialButton
     private lateinit var sourceSummary: TextView
     private var updatingSourceControls = false
@@ -48,11 +47,21 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
+        val title = findViewById<TextView>(R.id.appTitle)
+        val iconSize = (44 * resources.displayMetrics.density).roundToInt()
+        val logo = AppCompatResources.getDrawable(this, R.mipmap.ic_launcher_round)?.apply {
+            setBounds(0, 0, iconSize, iconSize)
+        }
+        title.setCompoundDrawablesRelative(logo, null, null, null)
+        ViewCompat.setAccessibilityHeading(title, true)
+        ViewCompat.setAccessibilityHeading(findViewById(R.id.feedsHeading), true)
         accessibilityStatus = findViewById(R.id.accessibilityStatus)
         youtubeEnabledSwitch = findViewById(R.id.youtubeEnabledSwitch)
         instagramEnabledSwitch = findViewById(R.id.instagramEnabledSwitch)
@@ -60,12 +69,15 @@ class MainActivity : AppCompatActivity() {
         homeFeedSwitch = findViewById(R.id.homeFeedSwitch)
         reelsTabSwitch = findViewById(R.id.reelsTabSwitch)
         directMessagesSwitch = findViewById(R.id.directMessagesSwitch)
-        homeFeedStatus = findViewById(R.id.homeFeedStatus)
-        reelsTabStatus = findViewById(R.id.reelsTabStatus)
-        directMessagesStatus = findViewById(R.id.directMessagesStatus)
         allSourcesButton = findViewById(R.id.allSourcesButton)
-        allSourcesButton.isCheckable = true
         sourceSummary = findViewById(R.id.sourceSummary)
+
+        for (feed in listOf(instagramEnabledSwitch, youtubeEnabledSwitch)) {
+            feed.contentDescription = getString(R.string.block_feed_accessibility, feed.text)
+        }
+        for (source in listOf(homeFeedSwitch, reelsTabSwitch, directMessagesSwitch)) {
+            source.contentDescription = getString(R.string.block_source_accessibility, source.text)
+        }
 
         refreshSourceControls()
         youtubeEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
@@ -123,10 +135,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshPermissionStatus() {
         val accessibilityEnabled = isScrollBlockerAccessibilityEnabled()
-        accessibilityStatus.setText(
-            if (accessibilityEnabled) R.string.accessibility_permission_enabled
-            else R.string.accessibility_permission_disabled
-        )
+        val panel = findViewById<MaterialCardView>(R.id.servicePanel)
+        val background = if (accessibilityEnabled) com.google.android.material.R.attr.colorSecondaryContainer
+            else com.google.android.material.R.attr.colorErrorContainer
+        val foreground = if (accessibilityEnabled) com.google.android.material.R.attr.colorOnSecondaryContainer
+            else com.google.android.material.R.attr.colorOnErrorContainer
+        panel.setCardBackgroundColor(MaterialColors.getColor(panel, background))
+        accessibilityStatus.apply {
+            val color = MaterialColors.getColor(this, foreground)
+            setTextColor(color)
+            setText(if (accessibilityEnabled) R.string.service_on else R.string.service_off)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (accessibilityEnabled) R.drawable.ic_ready else R.drawable.ic_attention, 0, 0, 0
+            )
+            compoundDrawablesRelative[0]?.mutate()?.setTint(color)
+        }
         findViewById<Button>(R.id.accessibilitySettingsButton).visibility =
             if (accessibilityEnabled) View.GONE else View.VISIBLE
 
@@ -179,62 +202,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshSourceControls() {
-        if (!::allSourcesButton.isInitialized) return
         updatingSourceControls = true
         try {
             val app = ScrollBlockerSettings.TargetApp.INSTAGRAM
             youtubeEnabledSwitch.isChecked =
                 ScrollBlockerSettings.isAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE)
-            val appEnabled = ScrollBlockerSettings.isAppEnabled(this, app)
+            val configuration = ScrollBlockerSettings.blockingConfiguration(this, app)
+            val appEnabled = configuration.enabled
             instagramEnabledSwitch.isChecked = appEnabled
             instagramOptionsContainer.visibility = if (appEnabled) View.VISIBLE else View.GONE
 
-            val homeBlocked = ScrollBlockerSettings.isSourceBlocked(
-                this,
-                app,
-                ScrollBlockerSettings.Source.HOME_FEED
-            )
-            val reelsTabBlocked = ScrollBlockerSettings.isSourceBlocked(
-                this,
-                app,
-                ScrollBlockerSettings.Source.REELS_TAB
-            )
-            val messagesBlocked = ScrollBlockerSettings.isSourceBlocked(
-                this,
-                app,
-                ScrollBlockerSettings.Source.DIRECT_MESSAGES
-            )
-            homeFeedSwitch.isChecked = homeBlocked
-            reelsTabSwitch.isChecked = reelsTabBlocked
-            directMessagesSwitch.isChecked = messagesBlocked
-            updateSourceStatus(
-                homeFeedSwitch,
-                homeFeedStatus,
-                homeBlocked,
-                R.string.home_feed_title
-            )
-            updateSourceStatus(
-                reelsTabSwitch,
-                reelsTabStatus,
-                reelsTabBlocked,
-                R.string.reels_tab_title
-            )
-            updateSourceStatus(
-                directMessagesSwitch,
-                directMessagesStatus,
-                messagesBlocked,
-                R.string.direct_messages_title
-            )
+            val sources = configuration.blockedSources
+            homeFeedSwitch.isChecked = ScrollBlockerSettings.Source.HOME_FEED in sources
+            reelsTabSwitch.isChecked = ScrollBlockerSettings.Source.REELS_TAB in sources
+            directMessagesSwitch.isChecked = ScrollBlockerSettings.Source.DIRECT_MESSAGES in sources
 
-            val selectedCount = listOf(homeBlocked, reelsTabBlocked, messagesBlocked).count { it }
-            sourceSummary.text = resources.getQuantityString(
-                R.plurals.source_selection_summary,
-                selectedCount,
-                selectedCount,
-                ScrollBlockerSettings.Source.entries.size
-            )
-            val allBlocked = ScrollBlockerSettings.areAllSourcesBlocked(this, app)
-            allSourcesButton.isChecked = allBlocked
+            val total = ScrollBlockerSettings.Source.entries.size
+            val allBlocked = sources.size == total
+            sourceSummary.text = when {
+                allBlocked -> getString(R.string.all_sources_selected)
+                sources.isEmpty() -> getString(R.string.no_sources_selected)
+                else -> getString(R.string.source_selection_summary, sources.size, total)
+            }
             allSourcesButton.setText(
                 if (allBlocked) R.string.unblock_all_sources
                 else R.string.block_all_sources
@@ -242,36 +231,6 @@ class MainActivity : AppCompatActivity() {
         } finally {
             updatingSourceControls = false
         }
-    }
-
-    /** Make the switch state clear by color and an explicit, high-contrast text label. */
-    private fun updateSourceStatus(
-        sourceSwitch: MaterialSwitch,
-        statusView: TextView,
-        blocked: Boolean,
-        titleResource: Int
-    ) {
-        val statusResource = if (blocked) R.string.source_status_blocked
-        else R.string.source_status_allowed
-        val backgroundColor = MaterialColors.getColor(
-            statusView,
-            if (blocked) androidx.appcompat.R.attr.colorPrimary
-            else com.google.android.material.R.attr.colorSurface
-        )
-        val foregroundColor = MaterialColors.getColor(
-            statusView,
-            if (blocked) com.google.android.material.R.attr.colorOnPrimary
-            else com.google.android.material.R.attr.colorOnSurfaceVariant
-        )
-
-        statusView.setText(statusResource)
-        statusView.backgroundTintList = ColorStateList.valueOf(backgroundColor)
-        statusView.setTextColor(foregroundColor)
-        sourceSwitch.contentDescription = getString(
-            R.string.source_switch_accessibility,
-            getString(titleResource),
-            getString(statusResource)
-        )
     }
 
     /** Check this service specifically, rather than relying on another app's service. */
