@@ -2,9 +2,9 @@
     <string name="app_name">LifeIsShort</string>
     <string name="app_title" translatable="false">LIS</string>
     <string name="accessibility_service_name">LifeIsShort</string>
-    <string name="accessibility_service_description">For apps you enable, LifeIsShort checks visible screen structure and view IDs to block Instagram Reels or YouTube Shorts. It can tap Home in Instagram or go back. It does not read messages or send data.</string>
+    <string name="accessibility_service_description">For apps you enable, LifeIsShort checks visible screen structure, view IDs and TikTok navigation labels. It can go back, tap Instagram Home or open TikTok Inbox. It does not store screen content or send data.</string>
     <string name="accessibility_reminder_title">Blocking is off</string>
-    <string name="accessibility_reminder_message">Turn on LifeIsShort in Android’s Accessibility settings. It checks screen structure to detect selected feeds and go back or tap Home.</string>
+    <string name="accessibility_reminder_message">Turn on LifeIsShort in Android’s Accessibility settings. It checks screen structure to detect selected feeds and go back, tap Home or open TikTok Inbox.</string>
     <string name="not_now">Not now</string>
     <string name="service_on">Accessibility service is on</string>
     <string name="service_off">Accessibility is off. Blocking is paused.</string>
@@ -22,4 +22,13 @@
     <string name="no_sources_selected">Select a source to start blocking Reels</string>
     <string name="block_feed_accessibility">Block %1$s</string>
     <string name="block_source_accessibility">Block Reels from %1$s</string>
+    <string name="tiktok_feeds">TikTok feeds</string>
+    <string name="for_you">For You</string>
+    <string name="following">Following</string>
+    <string name="friends">Friends</string>
+    <string name="tiktok_summary">Blocked feeds open your TikTok Inbox.</string>
+    <string name="tiktok_none">Select a feed to redirect to Inbox.</string>
+    <string name="block_tiktok_feed">Block TikTok %1$s feed</string>
+    <string name="block_all_tiktok">Block all feeds</string>
+    <string name="unblock_all_tiktok">Unblock all feeds</string>
 </resources>

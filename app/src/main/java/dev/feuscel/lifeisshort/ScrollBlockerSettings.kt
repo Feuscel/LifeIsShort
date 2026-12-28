@@ -1,12 +1,21 @@
 package dev.feuscel.lifeisshort
 
 import android.content.Context
+import androidx.core.content.edit
 
 /** Per-app master and source preferences shared by the UI and accessibility service. */
 object ScrollBlockerSettings {
     enum class TargetApp(val packageName: String, val settingsKey: String) {
         INSTAGRAM("com.instagram.android", "instagram"),
-        YOUTUBE("com.google.android.youtube", "youtube")
+        YOUTUBE("com.google.android.youtube", "youtube"),
+        TIKTOK("com.zhiliaoapp.musically", "tiktok");
+
+        companion object {
+            fun fromPackage(name: String?): TargetApp? = when (name) {
+                "com.ss.android.ugc.trill" -> TIKTOK
+                else -> entries.firstOrNull { it.packageName == name }
+            }
+        }
     }
 
     enum class Source(val settingsKey: String) {
@@ -26,6 +35,19 @@ object ScrollBlockerSettings {
     fun setAppEnabled(context: Context, app: TargetApp, enabled: Boolean) {
         initializeAppPreferences(context, app)
         preferences(context).edit().putBoolean(appKey(app, "enabled"), enabled).apply()
+    }
+
+    internal fun tikTokFeeds(context: Context): Set<TikTokFeed> {
+        val prefs = preferences(context)
+        return TikTokFeed.entries.filterTo(mutableSetOf()) {
+            prefs.getBoolean(appKey(TargetApp.TIKTOK, it.key), it == TikTokFeed.FOR_YOU)
+        }
+    }
+
+    internal fun setTikTokFeeds(context: Context, feeds: Set<TikTokFeed>) {
+        preferences(context).edit {
+            TikTokFeed.entries.forEach { putBoolean(appKey(TargetApp.TIKTOK, it.key), it in feeds) }
+        }
     }
 
     fun isSourceBlocked(context: Context, app: TargetApp, source: Source): Boolean {

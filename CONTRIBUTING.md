@@ -38,7 +38,7 @@ Instrumented tests require a connected Android device or emulator. Changes to ac
 | App switches and descriptions | `MainActivity.kt`, `activity_main.xml`, `strings.xml` |
 | Saved choices and migration | `ScrollBlockerSettings.kt` |
 | Package routing and accessibility actions | `ScrollBlockerService.kt` |
-| Navigation decisions | `InstagramNavigation.kt`, `YouTubeShorts.kt`, `ScrollBlockingPolicy.kt` |
+| Navigation decisions | `InstagramNavigation.kt`, `YouTubeShorts.kt`, `TikTokNavigation.kt`, `ScrollBlockingPolicy.kt` |
 | Regression tests | `app/src/test` for logic, `app/src/androidTest` for device behavior |
 
 For a new feed, keep detection specific to its app. Use visible structure and IDs, avoid user text, and test that ordinary content stays open. Check repeated events and app switches before requesting review.
