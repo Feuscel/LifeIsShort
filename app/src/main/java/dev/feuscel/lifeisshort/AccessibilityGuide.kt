@@ -35,7 +35,7 @@ class AccessibilityGuide : DialogFragment() {
         }
         content.findViewById<View>(R.id.guideHelp).setOnClickListener {
             val help = "https://support.google.com/android/answer/12623953".toUri()
-            requireActivity().openSetupPage(Intent(Intent.ACTION_VIEW, help))
+            requireActivity().openSetupPage(Intent(Intent.ACTION_VIEW, help), R.string.guide_browser_unavailable)
         }
         return builder.setTitle(R.string.guide_title)
             .setView(content)
@@ -48,9 +48,7 @@ class AccessibilityGuide : DialogFragment() {
     }
 }
 
-internal fun Activity.openSetupPage(intent: Intent) {
-    val message = if (intent.action == Intent.ACTION_VIEW) R.string.guide_browser_unavailable
-        else R.string.guide_settings_unavailable
+internal fun Activity.openSetupPage(intent: Intent, message: Int = R.string.guide_settings_unavailable) {
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {

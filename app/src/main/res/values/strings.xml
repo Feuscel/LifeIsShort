@@ -36,4 +36,7 @@
     <string name="consent_required">Blocking paused. Review screen access to start.</string>
     <string name="privacy">Privacy policy</string>
     <string name="withdraw">Withdraw consent</string>
+    <string name="privacy_online">Web</string>
+    <string name="privacy_url" translatable="false">https://lis.feuscel.dev/privacy/</string>
+    <string name="privacy_browser_unavailable">No browser available. The privacy policy is available offline in LIS.</string>
 </resources>

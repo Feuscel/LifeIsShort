@@ -17,6 +17,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
@@ -152,6 +153,10 @@ class MainActivity : AppCompatActivity() {
         val builder = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.privacy)
             .setMessage(resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() })
+            .setNeutralButton(R.string.privacy_online) { _, _ ->
+                val url = getString(R.string.privacy_url).toUri()
+                openSetupPage(Intent(Intent.ACTION_VIEW, url), R.string.privacy_browser_unavailable)
+            }
             .setPositiveButton(R.string.guide_close, null)
         if (ScreenConsent.granted(this)) {
             builder.setNegativeButton(R.string.withdraw) { _, _ ->
