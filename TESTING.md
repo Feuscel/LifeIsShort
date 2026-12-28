@@ -100,3 +100,12 @@ Keep each app’s navigation state isolated. For the next app, define its source
 and expected exits first, route events by package, and give it independent
 settings, screen detection and navigation tests. Repeat all existing checks
 after routing changes.
+
+## Installation and permission checks
+
+- Record the Android version, build version and source of installation. If Play Protect blocks the install, stop and record the warning text. Keep Play Protect enabled. Test restricted settings separately after a successful install.
+- Use Android SDK Build Tools to run `aapt dump permissions FILE.apk` on the candidate. Confirm it requests no Internet, SMS, notification or foreground service permissions. The app-specific AndroidX receiver permission is expected.
+- Run `aapt dump xmltree FILE.apk AndroidManifest.xml`. Confirm ScrollBlockerService still requires `android.permission.BIND_ACCESSIBILITY_SERVICE` and has no foreground service type.
+- Enable the service in Android settings. Leave LIS, test each supported feed, then reopen LIS and confirm the service is still active. Repeat after a reboot and after disabling and re-enabling the service. Check that LIS never requests notification access.
+
+See the [Google Play review checklist](docs/play-review.md) before preparing a store submission.
