@@ -6,6 +6,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -58,8 +59,13 @@ class ScreenConsentTest {
                 ScreenConsent.set(context, true)
                 assertTrue(ScreenConsent.granted(context))
                 onView(withId(R.id.privacyButton)).perform(scrollTo(), click())
-                onView(withText(R.string.withdraw)).perform(click())
-                assertFalse(ScreenConsent.granted(context))
+                onView(withId(R.id.withdrawConsent))
+                    .inRoot(isDialog())
+                    .check(matches(withText(R.string.withdraw)))
+                    .perform(scrollTo(), click())
+                // Synchronize with the return to settings before reading consent off the UI thread.
+                onView(withId(R.id.privacyButton)).check(matches(isDisplayed()))
+                assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
             }
         } finally {
             ScreenConsent.set(context, previous)
