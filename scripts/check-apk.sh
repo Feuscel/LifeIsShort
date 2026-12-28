@@ -18,4 +18,8 @@ if grep '^uses-permission' <<< "$permissions" | grep -Fvx "uses-permission: name
     exit 1
 fi
 grep -q 'android.permission.BIND_ACCESSIBILITY_SERVICE' <<< "$manifest"
-unzip -p "$apk" res/raw/privacy.txt | cmp - app/src/main/res/raw/privacy.txt
+# Release builds can shorten resource paths. Resolve the name through the APK table.
+policy=$("$aapt" dump --values resources "$apk" |
+    awk -F'"' '/:raw\/privacy: t=/ { getline; print $2 }')
+[[ "$policy" == res/* ]] || { echo "Missing privacy policy resource"; exit 1; }
+unzip -p "$apk" "$policy" | cmp - app/src/main/res/raw/privacy.txt
