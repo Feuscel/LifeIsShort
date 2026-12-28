@@ -1,0 +1,30 @@
+name: Verify public LIS website
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pages-check.yml'
+
+permissions: {}
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public DNS and certificate
+        run: |
+          dig +short lis.feuscel.dev
+          timeout 15 openssl s_client -connect lis.feuscel.dev:443 -servername lis.feuscel.dev </dev/null |
+            openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+      - name: Verify the landing page and privacy policy over HTTPS
+        if: always()
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --max-time 20 https://lis.feuscel.dev/ -o home.html
+          grep -F 'LifeIsShort' home.html
+          curl --fail --show-error --silent --max-time 20 https://lis.feuscel.dev/privacy/ -o privacy.html
+          grep -F 'Privacy policy' privacy.html
+      - name: Report HTTP redirect
+        if: always()
+        run: curl --silent --show-error --head --max-time 15 http://lis.feuscel.dev/
