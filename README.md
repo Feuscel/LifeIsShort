@@ -36,6 +36,8 @@ LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App
 
 ## Get started
 
+> **Play Protect blocked installation?** Tap **OK** and keep Play Protect enabled. Google can [block APKs downloaded from the web](https://developers.google.com/android/play-protect/warning-dev-guidance) because they use accessibility access. The setup guide below only applies after installation. Changing restricted settings cannot unblock an install. If you [report the block](https://github.com/Feuscel/LifeIsShort/issues), include the APK version, Android version and warning text. Leave out personal details and screenshots of your downloads.
+
 1. On Android 7.0 or newer, download the signed APK from [Releases](https://github.com/Feuscel/LifeIsShort/releases/latest) and install it.
 2. Open LifeIsShort and tap **Open settings** (**Open Accessibility settings** on earlier builds).
 3. Find LifeIsShort in the list of installed services, review Android’s permission notice and enable the service.
@@ -72,7 +74,7 @@ sha256sum -c LifeIsShort-1.3.0.apk.sha256
 
 Android grants accessibility services broad access to the active window. LifeIsShort checks visible screen structure and view IDs in supported apps you enable. For TikTok, it also compares navigation labels near the screen edges against known tab names. It can go back, tap Instagram Home or open TikTok Inbox.
 
-- Settings stay on your device. The app requests no Internet permission and includes no analytics.
+- Settings are saved locally and may be included in Android backups. The app requests no Internet permission and includes no analytics.
 - TikTok tab labels are compared locally and never stored or logged. Debug builds may log structural view IDs locally.
 - Disable the service in Android settings at any time to revoke access.
 
