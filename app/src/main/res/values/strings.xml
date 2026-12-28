@@ -4,7 +4,7 @@
     <string name="accessibility_service_name">LifeIsShort</string>
     <string name="accessibility_service_description">For apps you enable, LifeIsShort checks visible screen structure, view IDs and TikTok navigation labels. It can go back, tap Instagram Home or open TikTok Inbox. It does not store screen content or send data.</string>
     <string name="accessibility_reminder_title">Blocking is off</string>
-    <string name="accessibility_reminder_message">Turn on LifeIsShort in Android’s Accessibility settings. It checks screen structure to detect selected feeds and go back, tap Home or open TikTok Inbox.</string>
+    <string name="accessibility_reminder_message">Accessibility lets LifeIsShort read your screen and interact with apps. It checks which app is active. In apps you enable, it checks visible controls, view IDs and TikTok tab labels to detect selected feeds.\n\nIt can go back, tap Instagram Home or open TikTok Inbox. Screen content stays on your device and is never saved or shared.\n\nWithdraw consent under Privacy policy or turn off LifeIsShort in Android Accessibility.</string>
     <string name="not_now">Not now</string>
     <string name="service_on">Accessibility service is on</string>
     <string name="service_off">Accessibility is off. Blocking is paused.</string>
@@ -31,4 +31,9 @@
     <string name="block_tiktok_feed">Block TikTok %1$s feed</string>
     <string name="block_all_tiktok">Block all feeds</string>
     <string name="unblock_all_tiktok">Unblock all feeds</string>
+    <string name="agree_open">Agree and open settings</string>
+    <string name="agree_enable">Agree and start blocking</string>
+    <string name="consent_required">Blocking paused. Review screen access to start.</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="withdraw">Withdraw consent</string>
 </resources>

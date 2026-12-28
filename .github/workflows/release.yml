@@ -107,6 +107,12 @@ jobs:
           "$apksigner" verify --verbose "$APK_PATH"
           sha256sum --check "$CHECKSUM_PATH"
 
+      - name: Check packaged version, permissions and privacy policy
+        env:
+          APP_VERSION_NAME: ${{ steps.release.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.release.outputs.version_code }}
+        run: bash scripts/check-apk.sh "${{ steps.artifact.outputs.apk_path }}"
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
