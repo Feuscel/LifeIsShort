@@ -18,3 +18,4 @@
 
 - The service identifies supported screens from visible UI structure/resource IDs; do not inspect or log message text. Do not claim its use prevents Android or Play Protect warnings about restricted settings.
 - Publish releases only through `.github/workflows/release.yml` using a new `vMAJOR.MINOR.PATCH` tag. Do not manually create a release or bypass signing, signature, or checksum verification. Confirm the workflow succeeded and both release assets are present before reporting publication; report missing secrets or permissions as blockers.
+- For every release, follow the [release checklist](.opencode/skills/github-contribution-workflow/SKILL.md#release-checklist) to verify Android version metadata and update release documentation.
