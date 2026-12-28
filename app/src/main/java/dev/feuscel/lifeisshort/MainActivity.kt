@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
 
     private val reminder by viewModels<AccessibilityReminder>()
     private var reminderDialog: AlertDialog? = null
+    private var privacyDialog: AlertDialog? = null
     private lateinit var accessibilityStatus: TextView
     private lateinit var youtubeEnabledSwitch: MaterialSwitch
     private lateinit var tiktokEnabledSwitch: MaterialSwitch
@@ -141,13 +142,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.accessibilitySettingsButton).setOnClickListener {
-            openAccessibilitySettings()
+            showDisclosure()
         }
+        findViewById<Button>(R.id.privacyButton).setOnClickListener { showPrivacy() }
         findViewById<Button>(R.id.setupGuideButton).setOnClickListener { showSetupGuide() }
     }
 
-    private fun openAccessibilitySettings() {
-        openSetupPage(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    private fun showPrivacy() {
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.privacy)
+            .setMessage(resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() })
+            .setPositiveButton(R.string.guide_close, null)
+        if (ScreenConsent.granted(this)) {
+            builder.setNegativeButton(R.string.withdraw) { _, _ ->
+                ScreenConsent.set(this, false)
+                reminder.dismissForVisit()
+                refreshPermissionStatus()
+            }
+        }
+        privacyDialog = builder.show()
     }
 
     private fun showSetupGuide() {
@@ -165,13 +178,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         reminder.onStop(isChangingConfigurations)
+        privacyDialog?.dismiss()
+        privacyDialog = null
         reminderDialog?.dismiss()
         reminderDialog = null
         super.onStop()
     }
 
     private fun refreshPermissionStatus() {
-        val accessibilityEnabled = isScrollBlockerAccessibilityEnabled()
+        val bound = isScrollBlockerAccessibilityEnabled()
+        val accessibilityEnabled = bound && ScreenConsent.granted(this)
         val panel = findViewById<MaterialCardView>(R.id.servicePanel)
         val background = if (accessibilityEnabled) com.google.android.material.R.attr.colorSecondaryContainer
             else com.google.android.material.R.attr.colorErrorContainer
@@ -181,7 +197,11 @@ class MainActivity : AppCompatActivity() {
         accessibilityStatus.apply {
             val color = MaterialColors.getColor(this, foreground)
             setTextColor(color)
-            setText(if (accessibilityEnabled) R.string.service_on else R.string.service_off)
+            setText(when {
+                accessibilityEnabled -> R.string.service_on
+                bound -> R.string.consent_required
+                else -> R.string.service_off
+            })
             setCompoundDrawablesRelativeWithIntrinsicBounds(
                 if (accessibilityEnabled) R.drawable.ic_ready else R.drawable.ic_attention, 0, 0, 0
             )
@@ -201,27 +221,44 @@ class MainActivity : AppCompatActivity() {
         if (!reminder.shouldShow(accessibilityEnabled)) {
             reminderDialog?.dismiss()
             reminderDialog = null
-        } else if (reminderDialog?.isShowing != true) {
-            val builder = MaterialAlertDialogBuilder(this)
-            val content = View.inflate(builder.context, R.layout.accessibility_reminder, null)
-            content.findViewById<Button>(R.id.reminderSettings).setOnClickListener {
-                openAccessibilitySettings()
+        } else {
+            showDisclosure()
+        }
+    }
+
+    internal fun showDisclosure(fromGuide: Boolean = false) {
+        if (reminderDialog?.isShowing == true) return
+        val builder = MaterialAlertDialogBuilder(this)
+        val content = View.inflate(builder.context, R.layout.accessibility_reminder, null)
+        content.findViewById<Button>(R.id.reminderSettings).apply {
+            setText(if (isScrollBlockerAccessibilityEnabled()) R.string.agree_enable else R.string.agree_open)
+            setOnClickListener {
+                ScreenConsent.set(this@MainActivity, true)
+                reminderDialog?.dismiss()
+                if (isScrollBlockerAccessibilityEnabled()) {
+                    refreshPermissionStatus()
+                } else {
+                    openSetupPage(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
             }
-            content.findViewById<Button>(R.id.reminderGuide).setOnClickListener {
+        }
+        content.findViewById<Button>(R.id.reminderGuide).apply {
+            if (fromGuide) visibility = View.GONE
+            setOnClickListener {
                 reminderDialog?.dismiss()
                 showSetupGuide()
             }
-            reminderDialog = builder
-                .setTitle(R.string.accessibility_reminder_title)
-                .setView(content)
-                .setNegativeButton(R.string.not_now) { _, _ -> reminder.dismissForVisit() }
-                .setOnCancelListener { reminder.dismissForVisit() }
-                .create()
-                .also { dialog ->
-                    styleReminderBackdrop(dialog)
-                    dialog.show()
-                }
         }
+        reminderDialog = builder
+            .setTitle(R.string.accessibility_reminder_title)
+            .setView(content)
+            .setNegativeButton(R.string.not_now) { _, _ -> reminder.dismissForVisit() }
+            .setOnCancelListener { reminder.dismissForVisit() }
+            .create()
+            .also { dialog ->
+                styleReminderBackdrop(dialog)
+                dialog.show()
+            }
     }
 
     private fun styleReminderBackdrop(dialog: AlertDialog) {

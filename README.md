@@ -72,6 +72,10 @@ sha256sum -c LifeIsShort-1.3.0.apk.sha256
 
 ## What can the service see?
 
+[Privacy policy](app/src/main/res/raw/privacy.txt) · [Play review checklist](docs/play-review.md)
+
+**Upgrading from v1.3.0 to the development build?** Open LIS once and read the disclosure. Choose **Agree and start blocking** if Android access is already on, or **Agree and open settings** to enable it. Until you agree, blocking stays paused. **Not now** lets you configure feeds without granting consent. You can stop processing under **Privacy policy → Withdraw consent**. Turn off the service in Android settings to revoke system access.
+
 Android grants accessibility services broad access to the active window. LifeIsShort checks visible screen structure and view IDs in supported apps you enable. For TikTok, it also compares navigation labels near the screen edges against known tab names. It can go back, tap Instagram Home or open TikTok Inbox.
 
 - Settings are saved locally and may be included in Android backups. The app requests no Internet permission and includes no analytics.

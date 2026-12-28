@@ -27,7 +27,7 @@ class AccessibilityGuide : DialogFragment() {
             content.findViewById<View>(R.id.restrictedSteps).visibility = View.GONE
         }
         content.findViewById<View>(R.id.guideAccessibility).setOnClickListener {
-            requireActivity().openSetupPage(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            (requireActivity() as MainActivity).showDisclosure(fromGuide = true)
         }
         content.findViewById<View>(R.id.guideAppInfo).setOnClickListener {
             val uri = Uri.fromParts("package", requireContext().packageName, null)

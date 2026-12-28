@@ -11,19 +11,26 @@ Use a test account and record the app version, Android version and device model.
 - Turn **Instagram Reels** off and on. Source selections should survive. Check both bulk actions and confirm that **YouTube Shorts** stays unchanged.
 - Dismiss the reminder with accessibility off. Verify the warning and settings shortcut appear above both feeds.
 
+## Screen access consent
+
+1. On a clean install, enable LIS directly in Android settings before opening the app. No selected feed should redirect. Repeat after upgrading a signed v1.3.0 install with accessibility on.
+2. Decline the reminder. Open the service panel action and decline again. In the setup guide, tap **Open Accessibility** and cancel. Check that Android settings did not open and no feed redirects.
+3. Accept with Android access already enabled. Check that blocking starts and the guide closes. Verify consent persists across process restarts.
+4. Open **Privacy policy** offline. Withdraw consent. With the Android switch still on, check that access is paused after a restart. Confirm your switches are unchanged. Restore preferences to a second test device and check consent is absent.
+
 ## Accessibility reminder
 
 1. Disable the LifeIsShort service. Open the app and confirm a single **Blocking is off** dialog appears, even if another accessibility service is active.
    Check that the popup stays sharp over blurred settings on Android 12+ with hardware acceleration, or over a darkened screen on older devices. Dismiss it and verify the settings immediately return to normal.
 2. Tap **Not now**, change a switch and rotate the phone. The dialog should stay dismissed. Press Home and reopen LifeIsShort. The reminder should return.
-3. Tap **Open settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Accessibility service is on** and the reminder should stay hidden on subsequent opens.
+3. Tap **Agree and open settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Accessibility service is on** and the reminder should stay hidden on subsequent opens.
 4. Disable the service again and reopen LifeIsShort. Verify that Back dismisses the reminder without closing the app.
 
 ## Setup guide
 
 1. With the service off, open **Setup guide** from the reminder. Close it and open it again from the service panel. Confirm there is only one guide.
 2. On Android 13 or newer, verify **Open App info** targets LifeIsShort. Confirm the missing-menu advice is visible by scrolling even if Android omits the menu. On older versions, verify the restricted-settings section is hidden.
-3. Use **Open Accessibility** and return without enabling the service. The guide should still be open. Repeat after enabling it. Both the guide and the setup shortcut should disappear.
+3. Use **Open Accessibility**, review the disclosure, agree and return without enabling the service. The guide should still be open. Repeat after enabling it. Both the guide and the setup shortcut should disappear.
 4. Check light and dark themes, rotation, TalkBack and large fonts. Scroll to every action and verify the exit button remains reachable.
 5. On a Pixel running Android 17, record any system warning verbatim without sharing personal information. Never disable Play Protect for testing.
 
