@@ -6,6 +6,7 @@ Use a test account and record the app version, Android version and device model.
 ## Accessibility reminder
 
 1. Disable the LifeIsShort service. Open the app and confirm a single **Blocking is off** dialog appears, even if another accessibility service is active.
+   Check that the popup stays sharp over blurred settings on Android 12+ with hardware acceleration, or over a darkened screen on older devices. Dismiss it and verify the settings immediately return to normal.
 2. Tap **Not now**, change a switch and rotate the phone. The dialog should stay dismissed. Press Home and reopen LifeIsShort. The reminder should return.
 3. Tap **Open Accessibility settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Enabled** and the reminder should stay hidden on subsequent opens.
 4. Disable the service again and reopen LifeIsShort. Verify that Back dismisses the reminder without closing the app.

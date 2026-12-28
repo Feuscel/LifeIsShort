@@ -2,7 +2,11 @@ package dev.feuscel.lifeisshort
 
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.ColorStateList
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -138,7 +142,28 @@ class MainActivity : AppCompatActivity() {
                 }
                 .setNegativeButton(R.string.not_now) { _, _ -> reminder.dismissForVisit() }
                 .setOnCancelListener { reminder.dismissForVisit() }
-                .show()
+                .create()
+                .also { dialog ->
+                    styleReminderBackdrop(dialog)
+                    dialog.show()
+                }
+        }
+    }
+
+    private fun styleReminderBackdrop(dialog: AlertDialog) {
+        // The dialog has its own window, so only the settings screen is blurred.
+        val content = findViewById<View>(R.id.main)
+        val accelerated = applicationInfo.flags and ApplicationInfo.FLAG_HARDWARE_ACCELERATED != 0
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && accelerated) {
+            val radius = 18f * resources.displayMetrics.density
+            content.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
+            dialog.window?.setDimAmount(0.48f)
+            dialog.setOnDismissListener {
+                // A new visit may already have opened another dialog.
+                if (reminderDialog?.isShowing != true) content.setRenderEffect(null)
+            }
+        } else {
+            dialog.window?.setDimAmount(0.75f)
         }
     }
 
