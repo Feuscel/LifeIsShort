@@ -15,11 +15,11 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 
 ## Choose what to block
 
-| Feed | Controls | Availability |
+| Feed | Controls | Release |
 | --- | --- | --- |
-| Instagram Reels | Choose Home, the Reels tab and Direct Messages separately | [v1.2.2](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.2.2) |
-| YouTube Shorts | One independent switch, off by default | Development build · [help test](TESTING.md#youtube-shorts) |
-| TikTok | Redirect For You, Following or Friends to Inbox | Development build · [help test](TESTING.md#tiktok) |
+| Instagram Reels | Choose Home, the Reels tab and Direct Messages separately | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) |
+| YouTube Shorts | One independent switch, off by default | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#youtube-shorts) |
+| TikTok | Redirect For You, Following or Friends to Inbox | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
 
 **Want to keep shared clips?** Block Home and the Reels tab, then leave Direct Messages off. Select all three to block every detected Reel, including those opened from an unknown source.
 
@@ -28,7 +28,7 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App updates sometimes change screen identifiers and break detection. [Report a missed feed or unexpected redirect](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml).
 
 <details>
-<summary>Preview the settings screen in light and dark mode (development build)</summary>
+<summary>Preview the settings screen in light and dark mode</summary>
 
 ![Light and dark settings showing accessibility status, Reels sources, Shorts and TikTok controls](docs/settings.png)
 
@@ -41,7 +41,9 @@ LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App
 3. Find LifeIsShort in the list of installed services, review Android’s permission notice and enable the service.
 4. Return to LifeIsShort and choose your feeds. Turn off an app’s switch to pause blocking for that app.
 
-While the service is off, LifeIsShort reminds you each time you open it. Tap **Not now** to adjust your choices without enabling blocking, or **Setup guide** for help in the development build.
+While the service is off, LifeIsShort reminds you each time you open it. Tap **Not now** to adjust your choices without enabling blocking, or **Setup guide** for step-by-step help.
+
+**Check your version** in Android’s **Settings → Apps → LifeIsShort**. Scroll to the bottom of App info. A signed GitHub release tagged `v1.3.0` shows `1.3.0` in Android. Local builds default to `1.0` unless you set `APP_VERSION_NAME`.
 
 ### If Android restricts the switch
 
@@ -58,10 +60,10 @@ Accessibility can read screen content and interact with apps. Only grant it to a
 <details>
 <summary>Verify the download</summary>
 
-Download the matching <code>.sha256</code> file into the same folder as the APK. For version 1.2.2, run the following command and check for <code>OK</code>.
+Download the matching <code>.sha256</code> file into the same folder as the APK. For version 1.3.0, run the following command and check for <code>OK</code>.
 
 ```sh
-sha256sum -c LifeIsShort-1.2.2.apk.sha256
+sha256sum -c LifeIsShort-1.3.0.apk.sha256
 ```
 
 </details>
