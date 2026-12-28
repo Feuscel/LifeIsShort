@@ -19,6 +19,14 @@ Use a test account and record the app version, Android version and device model.
 3. Tap **Open settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Accessibility service is on** and the reminder should stay hidden on subsequent opens.
 4. Disable the service again and reopen LifeIsShort. Verify that Back dismisses the reminder without closing the app.
 
+## Setup guide
+
+1. With the service off, open **Setup guide** from the reminder. Close it and open it again from the service panel. Confirm there is only one guide.
+2. On Android 13 or newer, verify **Open App info** targets LifeIsShort. Confirm the missing-menu advice is visible by scrolling even if Android omits the menu. On older versions, verify the restricted-settings section is hidden.
+3. Use **Open Accessibility** and return without enabling the service. The guide should still be open. Repeat after enabling it. Both the guide and the setup shortcut should disappear.
+4. Check light and dark themes, rotation, TalkBack and large fonts. Scroll to every action and verify the exit button remains reachable.
+5. On a Pixel running Android 17, record any system warning verbatim without sharing personal information. Never disable Play Protect for testing.
+
 ## YouTube Shorts
 
 1. On a fresh install or upgrade, confirm **YouTube Shorts** is off.

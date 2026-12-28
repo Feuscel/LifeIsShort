@@ -56,6 +56,16 @@
                     android:minHeight="48dp"
                     android:text="@string/accessibility_permission_button"
                     android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/setupGuideButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/guide_title"
+                    android:textColor="?attr/colorOnErrorContainer"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
