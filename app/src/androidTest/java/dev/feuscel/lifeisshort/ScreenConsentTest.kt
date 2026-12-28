@@ -9,6 +9,7 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.RootMatchers.withDecorView
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
+import androidx.test.espresso.matcher.ViewMatchers.isCompletelyDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -51,7 +52,7 @@ class ScreenConsentTest {
     }
 
     @Test
-    fun decliningAndWithdrawingLeaveProcessingDisabled() {
+    fun readingPolicyAndDecliningLeaveProcessingDisabled() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val previous = ScreenConsent.granted(context)
         try {
@@ -70,17 +71,30 @@ class ScreenConsentTest {
                 reminderDismissButton().perform(click())
                 settingsButton(R.id.accessibilitySettingsButton).check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
+            }
+        } finally {
+            ScreenConsent.set(context, previous)
+        }
+    }
 
-                ScreenConsent.set(context, true)
+    @Test
+    fun withdrawingFromSettingsRevokesConsent() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val previous = ScreenConsent.granted(context)
+        try {
+            ScreenConsent.set(context, true)
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                // Only an unbound service shows setup when consent is already granted.
+                var needsSetup = false
+                scenario.onActivity { needsSetup = it.findViewById<android.view.View>(R.id.setupGuideButton).isShown }
+                if (needsSetup) reminderDismissButton().perform(click())
                 assertTrue(ScreenConsent.granted(context))
                 settingsButton(R.id.privacyButton).perform(scrollTo(), click())
-                // Wait for the newly opened policy window to settle before injecting the tap.
-                InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5_000)
                 onView(withId(R.id.withdrawConsent))
-                    .inRoot(isDialog())
+                    .inRoot(withDecorView(hasDescendant(withId(R.id.policyText))))
                     .check(matches(withText(R.string.withdraw)))
-                    .perform(scrollTo(), click())
-                // Synchronize with the return to settings before reading consent off the UI thread.
+                    .check(matches(isCompletelyDisplayed()))
+                    .perform(click())
                 settingsButton(R.id.privacyButton).check(matches(isDisplayed()))
                 assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
             }
