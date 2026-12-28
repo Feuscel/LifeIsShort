@@ -4,7 +4,7 @@
   <p><strong>Open the app for a reason. Leave when you’re done.</strong></p>
   <p>
     <a href="https://github.com/Feuscel/LifeIsShort/releases/latest">Download APK</a> ·
-    <a href="https://feuscel.github.io/LifeIsShort/">Website</a> ·
+    <a href="https://lis.feuscel.dev/">Website</a> ·
     <a href="#get-started">Setup</a> ·
     <a href="TESTING.md">Test a feed</a> ·
     <a href="CONTRIBUTING.md">Contribute</a>
@@ -73,7 +73,7 @@ sha256sum -c LifeIsShort-1.3.0.apk.sha256
 
 ## What can the service see?
 
-[Privacy policy](https://feuscel.github.io/LifeIsShort/privacy/) · [Play review checklist](docs/play-review.md)
+[Privacy policy](https://lis.feuscel.dev/privacy/) · [Play review checklist](docs/play-review.md)
 
 **Upgrading from v1.3.0 to the development build?** Open LIS once and read the disclosure. Choose **Agree and start blocking** if Android access is already on, or **Agree and open settings** to enable it. Until you agree, blocking stays paused. **Not now** lets you configure feeds without granting consent. You can stop processing under **Privacy policy → Withdraw consent**. Turn off the service in Android settings to revoke system access.
 
