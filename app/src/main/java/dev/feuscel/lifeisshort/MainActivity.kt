@@ -32,6 +32,8 @@ class MainActivity : AppCompatActivity() {
     private var reminderDialog: AlertDialog? = null
     private lateinit var accessibilityStatus: TextView
     private lateinit var youtubeEnabledSwitch: MaterialSwitch
+    private lateinit var tiktokEnabledSwitch: MaterialSwitch
+    private lateinit var tiktokSwitches: Map<TikTokFeed, MaterialSwitch>
     private lateinit var instagramEnabledSwitch: MaterialSwitch
     private lateinit var instagramOptionsContainer: ViewGroup
     private lateinit var homeFeedSwitch: MaterialSwitch
@@ -64,6 +66,12 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setAccessibilityHeading(findViewById(R.id.feedsHeading), true)
         accessibilityStatus = findViewById(R.id.accessibilityStatus)
         youtubeEnabledSwitch = findViewById(R.id.youtubeEnabledSwitch)
+        tiktokEnabledSwitch = findViewById(R.id.tiktokEnabledSwitch)
+        tiktokSwitches = mapOf(
+            TikTokFeed.FOR_YOU to findViewById<MaterialSwitch>(R.id.forYouSwitch),
+            TikTokFeed.FOLLOWING to findViewById<MaterialSwitch>(R.id.followingSwitch),
+            TikTokFeed.FRIENDS to findViewById<MaterialSwitch>(R.id.friendsSwitch)
+        )
         instagramEnabledSwitch = findViewById(R.id.instagramEnabledSwitch)
         instagramOptionsContainer = findViewById(R.id.instagramOptionsContainer)
         homeFeedSwitch = findViewById(R.id.homeFeedSwitch)
@@ -72,7 +80,7 @@ class MainActivity : AppCompatActivity() {
         allSourcesButton = findViewById(R.id.allSourcesButton)
         sourceSummary = findViewById(R.id.sourceSummary)
 
-        for (feed in listOf(instagramEnabledSwitch, youtubeEnabledSwitch)) {
+        for (feed in listOf(instagramEnabledSwitch, youtubeEnabledSwitch, tiktokEnabledSwitch)) {
             feed.contentDescription = getString(R.string.block_feed_accessibility, feed.text)
         }
         for (source in listOf(homeFeedSwitch, reelsTabSwitch, directMessagesSwitch)) {
@@ -80,6 +88,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         refreshSourceControls()
+        tiktokEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
+            if (!updatingSourceControls) {
+                ScrollBlockerSettings.setAppEnabled(this, ScrollBlockerSettings.TargetApp.TIKTOK, enabled)
+                refreshSourceControls()
+            }
+        }
+        for (control in tiktokSwitches.values) {
+            control.contentDescription = getString(R.string.block_tiktok_feed, control.text)
+            control.setOnCheckedChangeListener { _, _ ->
+                if (!updatingSourceControls) {
+                    ScrollBlockerSettings.setTikTokFeeds(this, tiktokSwitches.filterValues { it.isChecked }.keys)
+                    refreshSourceControls()
+                }
+            }
+        }
+        findViewById<MaterialButton>(R.id.allTikTokButton).setOnClickListener {
+            val all = TikTokFeed.entries.toSet()
+            val feeds = if (ScrollBlockerSettings.tikTokFeeds(this) == all) emptySet() else all
+            ScrollBlockerSettings.setTikTokFeeds(this, feeds)
+            refreshSourceControls()
+        }
         youtubeEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
             if (!updatingSourceControls) {
                 ScrollBlockerSettings.setAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE, enabled)
@@ -201,10 +230,26 @@ class MainActivity : AppCompatActivity() {
         refreshSourceControls()
     }
 
+    private fun refreshTikTok() {
+        val enabled = ScrollBlockerSettings.isAppEnabled(this, ScrollBlockerSettings.TargetApp.TIKTOK)
+        tiktokEnabledSwitch.isChecked = enabled
+        findViewById<View>(R.id.tiktokOptionsContainer).visibility = if (enabled) View.VISIBLE else View.GONE
+        val feeds = ScrollBlockerSettings.tikTokFeeds(this)
+        for ((feed, control) in tiktokSwitches) control.isChecked = feed in feeds
+        findViewById<TextView>(R.id.tiktokSummary).setText(
+            if (feeds.isEmpty()) R.string.tiktok_none else R.string.tiktok_summary
+        )
+        findViewById<MaterialButton>(R.id.allTikTokButton).setText(
+            if (feeds.size == TikTokFeed.entries.size) R.string.unblock_all_tiktok
+            else R.string.block_all_tiktok
+        )
+    }
+
     private fun refreshSourceControls() {
         updatingSourceControls = true
         try {
             val app = ScrollBlockerSettings.TargetApp.INSTAGRAM
+            refreshTikTok()
             youtubeEnabledSwitch.isChecked =
                 ScrollBlockerSettings.isAppEnabled(this, ScrollBlockerSettings.TargetApp.YOUTUBE)
             val configuration = ScrollBlockerSettings.blockingConfiguration(this, app)

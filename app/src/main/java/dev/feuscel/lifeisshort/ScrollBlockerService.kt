@@ -20,6 +20,7 @@ class ScrollBlockerService : AccessibilityService() {
 
     private val navigation = InstagramNavigation()
     private val shorts = YouTubeShorts()
+    private val tikTok = TikTokNavigation()
     private var lastSourceDiagnosticAt = 0L
     private var lastSourceDiagnosticContext = ScreenContext.UNKNOWN
 
@@ -62,11 +63,12 @@ class ScrollBlockerService : AccessibilityService() {
         }
 
         val packageName = event.packageName?.toString()
-        val app = TargetApp.entries.firstOrNull { it.packageName == packageName }
+        val app = TargetApp.fromPackage(packageName)
         val windowChanged = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         if (windowChanged) {
             if (app != TargetApp.INSTAGRAM) navigation.reset()
             if (app != TargetApp.YOUTUBE) shorts.reset()
+            if (app != TargetApp.TIKTOK) tikTok.reset()
         }
         if (app == null) return
         if (!ScrollBlockerSettings.isAppEnabled(this, app)) {
@@ -76,12 +78,13 @@ class ScrollBlockerService : AccessibilityService() {
 
         val root = rootInActiveWindow ?: return
         try {
-            if (root.packageName?.toString() != app.packageName) {
+            if (root.packageName?.toString() != packageName) {
                 reset(app)
                 return
             }
             when (app) {
                 TargetApp.INSTAGRAM -> handleInstagram(root, windowChanged)
+                TargetApp.TIKTOK -> handleTikTok(root)
                 TargetApp.YOUTUBE -> {
                     if (shorts.shouldGoBack(root.windowId) { id -> hasVisibleView(root, id) }) {
                         goBack(root, app)
@@ -90,6 +93,28 @@ class ScrollBlockerService : AccessibilityService() {
             }
         } finally {
             root.recycle()
+        }
+    }
+
+    private fun handleTikTok(root: AccessibilityNodeInfo) {
+        val blocked = ScrollBlockerSettings.tikTokFeeds(this)
+        if (blocked.isEmpty()) {
+            tikTok.reset()
+            return
+        }
+        TikTokWindow(root).inspect { screen, inbox ->
+            if (!tikTok.shouldOpenInbox(screen, blocked, SystemClock.uptimeMillis())) return@inspect
+            val active = rootInActiveWindow ?: return@inspect
+            try {
+                if (active.windowId == root.windowId && active.packageName?.toString() == root.packageName?.toString() &&
+                    inbox.refresh() && inbox.isVisibleToUser && inbox.isClickable &&
+                    inbox.isEnabled && !inbox.isSelected && inbox.windowId == active.windowId
+                ) {
+                    inbox.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                }
+            } finally {
+                active.recycle()
+            }
         }
     }
 
@@ -130,6 +155,7 @@ class ScrollBlockerService : AccessibilityService() {
     private fun reset(app: TargetApp) = when (app) {
         TargetApp.INSTAGRAM -> navigation.reset()
         TargetApp.YOUTUBE -> shorts.reset()
+        TargetApp.TIKTOK -> tikTok.reset()
     }
 
     /** Recheck focus before sending a system-wide action. */
@@ -144,6 +170,7 @@ class ScrollBlockerService : AccessibilityService() {
                 when (app) {
                     TargetApp.INSTAGRAM -> navigation.backRejected()
                     TargetApp.YOUTUBE -> shorts.reset()
+                    TargetApp.TIKTOK -> tikTok.reset()
                 }
             }
         } finally {
@@ -289,6 +316,7 @@ class ScrollBlockerService : AccessibilityService() {
     override fun onInterrupt() {
         navigation.reset()
         shorts.reset()
+        tikTok.reset()
     }
 
     private data class InstagramWindowState(

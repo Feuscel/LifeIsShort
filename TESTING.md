@@ -19,6 +19,20 @@ Use a test account and record the app version, Android version and device model.
 3. Tap **Open settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Accessibility service is on** and the reminder should stay hidden on subsequent opens.
 4. Disable the service again and reopen LifeIsShort. Verify that Back dismisses the reminder without closing the app.
 
+## TikTok
+
+Target TikTok 48.3.15. Record the app language, Android version and tab placement.
+Use the regular TikTok app. Lite and browser versions are outside this test.
+
+1. With **TikTok feeds** off, check that all tabs open normally. Enable it and confirm only **For You** is selected initially.
+2. Open For You. Expect TikTok Inbox. Confirm Following and Friends stay open.
+3. Enable each feed individually, then test all combinations. Friends may appear on the upper strip or bottom bar. Each selected feed should open Inbox.
+4. Verify that Inbox, conversations, shared videos, Profile and search remain accessible. Switch apps mid-redirect. No other app should receive a tap.
+5. Check both bulk actions. Disable and re-enable TikTok blocking and restart LIS. Confirm choices persist without changing Reels or Shorts settings.
+6. If a feed stays open, report its tab labels, placement and language without screenshots of private content.
+
+Detection requires visible Home, Inbox and Profile controls, a clickable Inbox and an unambiguous selection. Upper feeds also require For You and Following labels. Missing or unfamiliar navigation can prevent blocking. English, French, Spanish, Portuguese, German and Italian labels are included for testing.
+
 ## YouTube Shorts
 
 1. On a fresh install or upgrade, confirm **YouTube Shorts** is off.
@@ -72,7 +86,7 @@ viewers with no recognized source should stay open.
 Run the Gradle checks in CONTRIBUTING.md and the device matrix above. If a
 viewer is missed, compare the debug build's ScrollBlockerService structural
 diagnostics with the expected context. Add a regression test for the observed
-structure before changing detection. Avoid matching localized labels or text.
+structure before changing detection. Prefer stable identifiers. Where navigation labels are needed, restrict matches to navigation controls and test localized variants.
 
 Keep each app’s navigation state isolated. For the next app, define its sources
 and expected exits first, route events by package, and give it independent
