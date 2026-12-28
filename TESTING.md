@@ -3,17 +3,25 @@
 Run the [development checks](CONTRIBUTING.md#development-setup) first.
 Use a test account and record the app version, Android version and device model.
 
+## Settings and accessibility
+
+- Test light and dark themes. At the largest font size, scroll through every row and check that labels wrap without overlapping switches.
+- Use TalkBack to navigate by heading to **Feeds to block**. Each switch should have one focus stop, a clear blocking action and the correct on or off state.
+- Tap the label and the switch separately. Each tap should change the setting once.
+- Turn **Instagram Reels** off and on. Source selections should survive. Check both bulk actions and confirm that **YouTube Shorts** stays unchanged.
+- Dismiss the reminder with accessibility off. Verify the warning and settings shortcut appear above both feeds.
+
 ## Accessibility reminder
 
 1. Disable the LifeIsShort service. Open the app and confirm a single **Blocking is off** dialog appears, even if another accessibility service is active.
    Check that the popup stays sharp over blurred settings on Android 12+ with hardware acceleration, or over a darkened screen on older devices. Dismiss it and verify the settings immediately return to normal.
 2. Tap **Not now**, change a switch and rotate the phone. The dialog should stay dismissed. Press Home and reopen LifeIsShort. The reminder should return.
-3. Tap **Open Accessibility settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Enabled** and the reminder should stay hidden on subsequent opens.
+3. Tap **Open settings**, leave the service off and return. Confirm the reminder appears again. Repeat and enable the service. The status should show **Accessibility service is on** and the reminder should stay hidden on subsequent opens.
 4. Disable the service again and reopen LifeIsShort. Verify that Back dismisses the reminder without closing the app.
 
 ## YouTube Shorts
 
-1. On a fresh install or upgrade, confirm **Block YouTube Shorts** is off.
+1. On a fresh install or upgrade, confirm **YouTube Shorts** is off.
    Opening a Short should work normally.
 2. Enable the switch with the accessibility service active. Open a Short from
    the Shorts tab, Home, search, a channel and a shared link. Expect one Back
