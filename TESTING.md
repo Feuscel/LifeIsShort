@@ -3,6 +3,14 @@
 Run the [development checks](CONTRIBUTING.md#development-setup) first.
 Use a test account and record the app version, Android version and device model.
 
+## Android 17 device tests
+
+Run `./gradlew connectedDebugAndroidTest` on a disposable device or emulator. These tests change local consent and feed preferences during execution. They cover consent refusal and withdrawal, reminder dismissal across screen recreation and app reopening, and settings migration.
+
+In GitHub Actions, choose **Android 17 device tests → Run workflow** to use a clean API 37 emulator. The workflow also runs on pull requests that touch Android code, build settings or the workflow itself. Open the **android17-results** artifact within seven days to inspect the Gradle XML and HTML reports. If the device fails to boot, check the job log instead.
+
+The emulator has no social accounts. Use a physical phone for the feed, upgrade and power checks below.
+
 ## Settings and accessibility
 
 - Test light and dark themes. At the largest font size, scroll through every row and check that labels wrap without overlapping switches.

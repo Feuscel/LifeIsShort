@@ -7,6 +7,8 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.RootMatchers.withDecorView
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -19,6 +21,11 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ScreenConsentTest {
+    // The policy can open above the reminder. Pick the intended dialog even during
+    // window transitions, when Espresso can otherwise select the underlying activity.
+    private fun reminderDismissButton() = onView(withText(R.string.not_now))
+        .inRoot(withDecorView(hasDescendant(withId(R.id.reminderPrivacy))))
+
     @Test
     fun dismissalSurvivesRecreationButNotAnotherVisit() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -26,13 +33,13 @@ class ScreenConsentTest {
         try {
             ScreenConsent.set(context, false)
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                onView(withText(R.string.not_now)).perform(click())
+                reminderDismissButton().perform(click())
                 scenario.recreate()
                 onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
 
                 scenario.moveToState(Lifecycle.State.CREATED)
                 scenario.moveToState(Lifecycle.State.RESUMED)
-                onView(withText(R.string.not_now)).inRoot(isDialog()).check(matches(isDisplayed()))
+                reminderDismissButton().check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
             }
         } finally {
@@ -47,13 +54,18 @@ class ScreenConsentTest {
         try {
             ScreenConsent.set(context, false)
             ActivityScenario.launch(MainActivity::class.java).use {
-                onView(withId(R.id.reminderPrivacy)).perform(scrollTo(), click())
-                onView(withText(R.string.guide_close)).perform(click())
+                onView(withId(R.id.reminderPrivacy)).inRoot(isDialog()).perform(scrollTo(), click())
+                onView(withText(R.string.guide_close))
+                    .inRoot(withDecorView(hasDescendant(withId(R.id.policyText))))
+                    .perform(click())
+                reminderDismissButton().check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
-                onView(withText(R.string.not_now)).perform(click())
+                reminderDismissButton().perform(click())
+                onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
                 onView(withId(R.id.accessibilitySettingsButton)).perform(scrollTo(), click())
-                onView(withText(R.string.not_now)).perform(click())
+                reminderDismissButton().perform(click())
+                onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
                 assertFalse(ScreenConsent.granted(context))
 
                 ScreenConsent.set(context, true)
