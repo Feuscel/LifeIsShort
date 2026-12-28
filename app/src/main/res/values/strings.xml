@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">LifeIsShort</string>
+    <string name="app_title" translatable="false">LIS</string>
     <string name="accessibility_service_name">LifeIsShort</string>
     <string name="accessibility_service_description">For apps you enable, LifeIsShort checks visible screen structure and view IDs to block Instagram Reels or YouTube Shorts. It can tap Home in Instagram or go back. It does not read messages or send data.</string>
     <string name="accessibility_reminder_title">Blocking is off</string>
