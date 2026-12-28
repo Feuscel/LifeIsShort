@@ -2,8 +2,13 @@ name: Android 17 device tests
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ci/42-android17]
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/android17.yml'
 
 permissions:
   contents: read
@@ -65,7 +70,14 @@ jobs:
       - name: Summarize test results
         if: always()
         run: |
-          find app/build/outputs/androidTest-results -name '*.xml' -exec head -c 3500 {} \;
+          shopt -s globstar nullglob
+          reports=(app/build/outputs/androidTest-results/connected/**/TEST-*.xml)
+          if (( ${#reports[@]} == 0 )); then
+            echo "No test reports. Check the emulator and Gradle logs."
+            exit 1
+          fi
+          grep -hE '<testsuite |<testcase |<failure|<error|ScreenConsentTest.kt:' "${reports[@]}" | cut -c1-300
+          grep -q '<testcase ' "${reports[@]}"
       - name: Save instrumentation reports
         if: always()
         uses: actions/upload-artifact@v6
