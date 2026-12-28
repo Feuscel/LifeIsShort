@@ -1,9 +1,12 @@
 package dev.feuscel.lifeisshort
 
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +18,27 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ScreenConsentTest {
+    @Test
+    fun dismissalSurvivesRecreationButNotAnotherVisit() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val previous = ScreenConsent.granted(context)
+        try {
+            ScreenConsent.set(context, false)
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                onView(withText(R.string.not_now)).perform(click())
+                scenario.recreate()
+                onView(withId(R.id.accessibilitySettingsButton)).check(matches(isDisplayed()))
+
+                scenario.moveToState(Lifecycle.State.CREATED)
+                scenario.moveToState(Lifecycle.State.RESUMED)
+                onView(withText(R.string.not_now)).check(matches(isDisplayed()))
+                assertFalse(ScreenConsent.granted(context))
+            }
+        } finally {
+            ScreenConsent.set(context, previous)
+        }
+    }
+
     @Test
     fun decliningAndWithdrawingLeaveProcessingDisabled() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
