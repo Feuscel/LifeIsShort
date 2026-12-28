@@ -41,7 +41,19 @@ LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App
 3. Find LifeIsShort in the list of installed services, review Android’s permission notice and enable the service.
 4. Return to LifeIsShort and choose your feeds. Turn off an app’s switch to pause blocking for that app.
 
-While the service is off, LifeIsShort reminds you each time you open it. Tap **Not now** to adjust your choices without enabling blocking.
+While the service is off, LifeIsShort reminds you each time you open it. Tap **Not now** to adjust your choices without enabling blocking, or **Setup guide** for help in the development build.
+
+### If Android restricts the switch
+
+Accessibility can read screen content and interact with apps. Only grant it to a copy you trust.
+
+1. Try enabling **LifeIsShort** in Accessibility. If Android shows a restricted setting warning, dismiss it.
+2. On Android 13 or later, open **Setup guide → Open App info** or go to **Settings → Apps → LifeIsShort**. If available, tap **More (⋮) → Allow restricted settings** and follow Android’s instructions.
+3. Return to Accessibility and enable LifeIsShort. The app checks the service again when you return.
+
+**No three-dot menu?** Reopen App info after trying the switch. Android controls whether the option appears. If access remains blocked, check the exact warning and consult [Google’s restricted settings guide](https://support.google.com/android/answer/12623953). For a managed device, contact your administrator. Keep Play Protect enabled.
+
+[Preview the reminder and setup guide](docs/setup-guide.png)
 
 <details>
 <summary>Verify the download</summary>

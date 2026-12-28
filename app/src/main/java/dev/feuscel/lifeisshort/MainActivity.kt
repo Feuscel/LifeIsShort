@@ -143,10 +143,18 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.accessibilitySettingsButton).setOnClickListener {
             openAccessibilitySettings()
         }
+        findViewById<Button>(R.id.setupGuideButton).setOnClickListener { showSetupGuide() }
     }
 
     private fun openAccessibilitySettings() {
-        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        openSetupPage(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    }
+
+    private fun showSetupGuide() {
+        reminder.dismissForVisit()
+        if (supportFragmentManager.findFragmentByTag(AccessibilityGuide.TAG) == null) {
+            AccessibilityGuide().show(supportFragmentManager, AccessibilityGuide.TAG)
+        }
     }
 
     override fun onResume() {
@@ -182,16 +190,30 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.accessibilitySettingsButton).visibility =
             if (accessibilityEnabled) View.GONE else View.VISIBLE
 
+        findViewById<Button>(R.id.setupGuideButton).visibility =
+            if (accessibilityEnabled) View.GONE else View.VISIBLE
+
+        val guide = supportFragmentManager.findFragmentByTag(AccessibilityGuide.TAG) as? AccessibilityGuide
+        if (guide != null) {
+            if (accessibilityEnabled) guide.dismiss() else reminder.dismissForVisit()
+        }
+
         if (!reminder.shouldShow(accessibilityEnabled)) {
             reminderDialog?.dismiss()
             reminderDialog = null
         } else if (reminderDialog?.isShowing != true) {
-            reminderDialog = MaterialAlertDialogBuilder(this)
+            val builder = MaterialAlertDialogBuilder(this)
+            val content = View.inflate(builder.context, R.layout.accessibility_reminder, null)
+            content.findViewById<Button>(R.id.reminderSettings).setOnClickListener {
+                openAccessibilitySettings()
+            }
+            content.findViewById<Button>(R.id.reminderGuide).setOnClickListener {
+                reminderDialog?.dismiss()
+                showSetupGuide()
+            }
+            reminderDialog = builder
                 .setTitle(R.string.accessibility_reminder_title)
-                .setMessage(R.string.accessibility_reminder_message)
-                .setPositiveButton(R.string.accessibility_permission_button) { _, _ ->
-                    openAccessibilitySettings()
-                }
+                .setView(content)
                 .setNegativeButton(R.string.not_now) { _, _ -> reminder.dismissForVisit() }
                 .setOnCancelListener { reminder.dismissForVisit() }
                 .create()

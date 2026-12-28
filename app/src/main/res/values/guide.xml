@@ -1,0 +1,35 @@
+<resources>
+    <string name="guide_title">Setup guide</string>
+    <string name="guide_close">Close</string>
+    <string name="guide_access">Accessibility lets LifeIsShort read your screen and interact with apps. Enable it only if you trust this copy.</string>
+    <string name="guide_access_title">Turn on LifeIsShort</string>
+    <string name="guide_access_step">In Accessibility, tap LifeIsShort under downloaded or installed apps. Try the switch and review the warning.</string>
+    <string name="guide_open_accessibility">Open Accessibility</string>
+    <string name="guide_restricted_title">Restricted setting?</string>
+    <string name="guide_restricted_step">Dismiss the warning. In App info, tap More (⋮) → Allow restricted settings if available. Confirm, then turn on LifeIsShort in Accessibility.</string>
+    <string name="guide_app_info">Open App info</string>
+    <string name="guide_missing_title">No three-dot menu?</string>
+    <string name="guide_missing_step">After trying the switch, reopen App info. If the menu is still missing, check the warning in Accessibility. For a managed phone, ask your administrator. Keep Play Protect on.</string>
+    <string name="guide_help">Read Google’s Android Help</string>
+    <string name="guide_settings_unavailable">Open Settings manually and search for Accessibility or LifeIsShort.</string>
+    <string name="guide_browser_unavailable">No browser available. Search Android Help for “Learn about restricted settings”.</string>
+
+    <style name="GuideBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="GuideHeading" parent="GuideBody">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="GuideAction" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+</resources>
