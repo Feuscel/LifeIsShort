@@ -9,16 +9,16 @@ Release APKs are signed with the project's release key. Keep the original releas
 
 For example, create a JKS keystore with `keytool -genkeypair -keystore lifeisshort-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias lifeisshort`. Encode the file with `base64 lifeisshort-release.jks > lifeisshort-release.jks.base64`, then securely transfer that file's contents and the passwords into the Actions secrets. Keep secure offline backups of the keystore and credentials; never commit them or put them in an issue, pull request, or build log. Losing the key prevents future APK updates from being installable over existing installs.
 
-Tags must use the `vMAJOR.MINOR.PATCH` format (for example, `v1.0.0`). The release workflow uses its GitHub Actions run number plus one. Code 8 is reserved for internal testing, so release run 8 produces code 9. Before another internal upload, check all Play tracks and the next GitHub code. See [distribution checks](docs/distribution.md).
+Tags must use the `vMAJOR.MINOR.PATCH` format (for example, `v1.0.0`). The release workflow uses its GitHub Actions run number plus one. Code 8 is reserved for internal testing, so release run 8 produces code 9. Before another internal upload, check all Play tracks and the next GitHub code. See [distribution checks](distribution.md).
 
 Merge the reviewed PR and wait for Android verification on main. Push a fresh
-version tag on that exact commit to trigger [the release workflow](.github/workflows/release.yml).
+version tag on that exact commit to trigger [the release workflow](../.github/workflows/release.yml).
 Confirm its signature and checksum steps pass and both the APK and checksum
 appear on GitHub Releases. Never upload an unsigned build or reuse a tag.
 
 ## Before sharing any build
 
-- [ ] Choose a fresh version name and supply both Gradle variables. Plain local builds use `0.0.0-local.1 (1)`. CI builds use the run ID and attempt. Neither is a public version. For Play use the [internal bundle check](docs/distribution.md#google-play-internal-test) and check the highest uploaded code across tracks.
+- [ ] Choose a fresh version name and supply both Gradle variables. Plain local builds use `0.0.0-local.1 (1)`. CI builds use the run ID and attempt. Neither is a public version. For Play use the [internal bundle check](distribution.md#google-play-internal-test) and check the highest uploaded code across tracks.
 - [ ] For a device test, use a unique suffix such as `-dm.3`. Keep the code compatible with the intended installation. Generate the APK, HTML and checksums together in a fresh directory. Example for a private debug test only:
 
 ```bash

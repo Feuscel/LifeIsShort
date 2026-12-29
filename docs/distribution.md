@@ -23,7 +23,7 @@ Use [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/) with
 
 1. Wait for an approved stable release containing the APK metadata fix. The historical 1.3.0 build reproduces locally but its signed APK contains a dependency metadata block flagged by F-Droid. Do not submit it or the private RC.
 2. Install JDK 25, SDK 37 and the wrapper's Gradle version. Put Android build tools, fdroidserver and apksigcopier on PATH. Use a fresh full Git clone. A linked worktree can change Android's embedded revision information.
-3. From the matching stable tag, download the APK and checksum from GitHub Releases. Follow [release verification](../RELEASING.md). Generate the recipe in a clean [fdroiddata](https://gitlab.com/fdroid/fdroiddata) checkout. Replace the example version with the actual public tag.
+3. From the matching stable tag, download the APK and checksum from GitHub Releases. Follow [release verification](releasing.md). Generate the recipe in a clean [fdroiddata](https://gitlab.com/fdroid/fdroiddata) checkout. Replace the example version with the actual public tag.
 
 ```bash
 tag=v1.4.0
@@ -52,4 +52,4 @@ bash scripts/check-internal-bundle.sh app/build/outputs/bundle/release/app-relea
 
 4. After authorization, sign a copy using the registered upload key in a secure environment. Verify with `jarsigner -verify FILE.aab` and compare `keytool -printcert -jarfile FILE.aab` with the upload certificate. Keep the unsigned file and the review-only bundle out of Play Console.
 5. In **Testing → Internal testing**, create a private tester list, add the Google account used on the Pixel, and prepare a draft release. Use the [declaration draft](play-declarations.md) and review all required forms. Check the [internal track instructions](https://support.google.com/googleplay/android-developer/answer/9845334). Share the opt-in link privately only after approval to roll out internally. Internal testing alone does not satisfy any mandatory closed testing requirement.
-6. Verify the Play-delivered APK signer and upgrade from the official v1.3.0 installation. Use a separate device or profile for clean install. Follow [device checks](../TESTING.md) and record actual feed behavior, withdrawal and battery results. Never include private messages or tester emails in issues.
+6. Verify the Play-delivered APK signer and upgrade from the official v1.3.0 installation. Use a separate device or profile for clean install. Follow [device checks](testing.md) and record actual feed behavior, withdrawal and battery results. Never include private messages or tester emails in issues.

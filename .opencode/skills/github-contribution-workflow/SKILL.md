@@ -15,11 +15,11 @@ description: GitHub issues, gh CLI, pull requests, PR titles, Closes/Refs refere
 
 ## Every build shared for testing
 
-Follow [the build handoff checklist](../../../RELEASING.md#before-sharing-any-build). Use a fresh version name and explicit code, generate the debug APK and HTML together with `scripts/test-kit.py`, and verify their checksums. Always state the version, code, channel and any physical testing still needed. Keep custom test instructions consistent with the packaged policies and enabled features.
+Follow [the build handoff checklist](../../../docs/releasing.md#before-sharing-any-build). Use a fresh version name and explicit code, generate the debug APK and HTML together with `scripts/test-kit.py`, and verify their checksums. Always state the version, code, channel and any physical testing still needed. Keep custom test instructions consistent with the packaged policies and enabled features.
 
 ## Release checklist
 
 1. Compare the latest published tag with the intended commit on main. Confirm CI passed for that commit. Check that the release workflow passes the tag without its leading `v` as `APP_VERSION_NAME` and an increasing `APP_VERSION_CODE` to Gradle. Local debug builds can have different defaults.
-2. Review changes since the last release. Update README feature availability, setup steps, screenshots, release links and checksum examples as needed. Check TESTING.md and contribution instructions for affected flows. Keep unreleased features clearly labeled until publication. Include documentation changes in the release preparation PR or open a follow-up PR for an already published release.
+2. Review changes since the last release. Update README feature availability, setup steps, screenshots, release links and checksum examples as needed. Check docs/testing.md and contribution instructions for affected flows. Keep unreleased features clearly labeled until publication. Include documentation changes in the release preparation PR or open a follow-up PR for an already published release.
 3. After the tag workflow succeeds, download the published APK and checksum. Run `sha256sum -c FILE.apk.sha256`, `apksigner verify --print-certs FILE.apk` and `aapt dump badging FILE.apk` using the actual filenames. Compare the package and signer with the previous signed release. Confirm the version code increased and the version name matches the tag without `v`.
 4. Check the release notes, download links and documentation against the published assets. Report the verified version name and code, any mismatches and outstanding documentation PRs. If verification fails, flag the release and investigate before recommending installation.

@@ -17,7 +17,7 @@
 
 ## Accessibility and release constraints
 
-- For every build shared with a tester, follow [the handoff checklist](RELEASING.md#before-sharing-any-build). Generate the APK and test HTML together and verify the version name, code, channel and checksums.
+- For every build shared with a tester, follow [the handoff checklist](docs/releasing.md#before-sharing-any-build). Generate the APK and test HTML together and verify the version name, code, channel and checksums.
 
 - The service identifies supported screens from visible UI structure/resource IDs; do not inspect or log message text. Do not claim its use prevents Android or Play Protect warnings about restricted settings.
 - Publish releases only through `.github/workflows/release.yml` using a new `vMAJOR.MINOR.PATCH` tag. Do not manually create a release or bypass signing, signature, or checksum verification. Confirm the workflow succeeded and both release assets are present before reporting publication; report missing secrets or permissions as blockers.
