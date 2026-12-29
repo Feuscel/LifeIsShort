@@ -26,7 +26,7 @@ Prepared for Feuscel, package `dev.feuscel.lifeisshort`. These answers describe 
 | Item | Proposed response and evidence |
 | --- | --- |
 | Data collected or shared by LIS | No off-device collection or sharing identified. No Internet permission, analytics or ads. Confirm the final dependencies and any changes before filing. |
-| Screen data and app activity | Processed in memory on device. No screen recordings or persistent screen data. The released app disables structural debug logs. |
+| Screen data and app activity | Processed in memory on device. No screen recordings or persistent screen data. The service does not log screen identifiers. |
 | Preferences | Private local storage. Android can back up feed settings or transfer them between devices. The consent file is excluded. |
 | External links | The user can open the web policy or Android Help in a browser. Review the external sites separately. |
 | Encryption in transit | No app-operated data transmission identified. Answer only if applicable to the final form. |

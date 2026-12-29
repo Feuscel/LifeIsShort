@@ -7,3 +7,18 @@ local.properties
 /captures/
 .externalNativeBuild/
 .cxx/
+
+# Local signing material and build outputs
+*.jks
+*.keystore
+*.jks.base64
+*.keystore.base64
+*.p12
+*.key
+keystore.properties
+signing.properties
+.env
+.env.*
+*.apk
+*.aab
+.kotlin/

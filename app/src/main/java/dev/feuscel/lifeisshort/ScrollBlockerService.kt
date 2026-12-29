@@ -1,11 +1,9 @@
 package dev.feuscel.lifeisshort
 
 import android.accessibilityservice.AccessibilityService
-import android.content.pm.ApplicationInfo
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import dev.feuscel.lifeisshort.ScrollBlockerSettings.TargetApp
@@ -25,9 +23,6 @@ class ScrollBlockerService : AccessibilityService() {
         dm.reset()
         dmPackage = null
     }
-
-    private var lastSourceDiagnosticAt = 0L
-    private var lastSourceDiagnosticContext = ScreenContext.UNKNOWN
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
@@ -237,9 +232,6 @@ class ScrollBlockerService : AccessibilityService() {
         var directTabSelected = false
         var otherTabSelected = false
         var directMessageMarkerVisible = false
-        val visibleResourceIds = if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            mutableListOf<String>()
-        } else null
 
         fun visit(node: AccessibilityNodeInfo, selectedAncestor: Boolean) {
             if (visitedNodes++ >= MAX_VISITED_NODES) return
@@ -261,13 +253,6 @@ class ScrollBlockerService : AccessibilityService() {
                 val normalizedId = id.lowercase()
                 if (!directMessageMarkerVisible && DIRECT_MESSAGE_ID_MARKERS.any(normalizedId::contains)) {
                     directMessageMarkerVisible = true
-                }
-                if (visibleResourceIds != null && visibleResourceIds.size < MAX_DIAGNOSTIC_IDS &&
-                    (normalizedId.contains("direct") || normalizedId.contains("thread") ||
-                        normalizedId.contains("message") || normalizedId.contains("inbox") ||
-                        id == HOME_TAB_ID || id == REELS_TAB_ID)
-                ) {
-                    visibleResourceIds += id
                 }
             }
 
@@ -291,7 +276,6 @@ class ScrollBlockerService : AccessibilityService() {
             otherTabSelected -> ScreenContext.OTHER
             else -> ScreenContext.UNKNOWN
         }
-        if (visibleResourceIds != null) logSourceDiagnostics(context, reelsViewerVisible, visibleResourceIds)
         return InstagramWindowState(reelsViewerVisible, context)
     }
 
@@ -344,27 +328,6 @@ class ScrollBlockerService : AccessibilityService() {
         return visit(root)
     }
 
-    /** Logs structural hints only in debug builds to help tune DM detection on-device. */
-    private fun logSourceDiagnostics(
-        context: ScreenContext,
-        reelsViewerVisible: Boolean,
-        visibleIds: List<String>
-    ) {
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
-        val now = SystemClock.uptimeMillis()
-        if (context == lastSourceDiagnosticContext &&
-            now - lastSourceDiagnosticAt < SOURCE_DIAGNOSTIC_INTERVAL_MS
-        ) {
-            return
-        }
-        lastSourceDiagnosticAt = now
-        lastSourceDiagnosticContext = context
-        Log.d(
-            TAG,
-            "sourceContext=$context reelsViewer=$reelsViewerVisible visibleSourceIds=$visibleIds"
-        )
-    }
-
     override fun onDestroy() {
         clearDm()
         super.onDestroy()
@@ -383,14 +346,11 @@ class ScrollBlockerService : AccessibilityService() {
     )
 
     companion object {
-        private const val TAG = "ScrollBlockerService"
         private const val REELS_VIEWER_ID = "clips_viewer_view_pager"
         private const val REELS_TAB_ID = "clips_tab"
         private const val HOME_TAB_ID = "feed_tab"
         private const val MAX_VISITED_NODES = 1_500
-        private const val MAX_DIAGNOSTIC_IDS = 20
         private const val MAX_CLICK_ANCESTORS = 8
-        private const val SOURCE_DIAGNOSTIC_INTERVAL_MS = 1_000L
         private val DIRECT_TAB_IDS = setOf("direct_tab", "inbox_tab")
         private val DIRECT_MESSAGE_ID_MARKERS = setOf(
             "direct_thread",
