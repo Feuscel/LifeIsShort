@@ -1,0 +1,1 @@
+Test consent and withdrawal, French setup and feed controls. After upgrading, open LIS to review screen access before blocking starts.

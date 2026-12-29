@@ -1,0 +1,38 @@
+AntiFeatures:
+  NonFreeDep:
+    en-US: Feed blocking requires the proprietary Instagram, TikTok or YouTube app.
+Categories:
+  - Digital Wellbeing
+License: MIT
+SourceCode: https://github.com/Feuscel/LifeIsShort
+IssueTracker: https://github.com/Feuscel/LifeIsShort/issues
+
+AutoName: LifeIsShort
+Summary: Block selected short video feeds while keeping messages available
+Description: |-
+  Choose which Instagram Reels and TikTok feeds to block, or leave
+  YouTube Shorts automatically. LifeIsShort uses Android accessibility
+  to identify selected feeds and navigate away from them.
+
+RepoType: git
+Repo: https://github.com/Feuscel/LifeIsShort.git
+Binaries: https://github.com/Feuscel/LifeIsShort/releases/download/v%v/LifeIsShort-%v.apk
+
+Builds:
+  - versionName: @VERSION@
+    versionCode: @CODE@
+    commit: @COMMIT@
+    subdir: app
+    gradle:
+      - yes
+    prebuild:
+      - sed -i 's/^        versionCode = .*/        versionCode = $$VERCODE$$/' build.gradle.kts
+      - sed -i 's/^        versionName = .*/        versionName = "$$VERSION$$"/'
+        build.gradle.kts
+
+AllowedAPKSigningKeys: 163bf9e2d1c0a0e3ded33ea47e6782f99374fdcc3073d4b615cfb8470107b614
+
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: @VERSION@
+CurrentVersionCode: @CODE@

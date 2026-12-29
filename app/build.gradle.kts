@@ -29,6 +29,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // F-Droid rejects the opaque dependency block in signed APKs.
+    // Keep dependency information in bundles for Google Play.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = true
+    }
+
     signingConfigs {
         create("release") {
             if (hasReleaseSigning) {

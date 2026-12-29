@@ -55,7 +55,8 @@ jobs:
 
           version="${GITHUB_REF_NAME#v}"
           echo "version_name=$version" >> "$GITHUB_OUTPUT"
-          echo "version_code=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          # Code 8 is reserved for the first internal test. Keep stable upgrades increasing.
+          echo "version_code=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_OUTPUT"
 
           keystore_path="$RUNNER_TEMP/lifeisshort-release.keystore"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
