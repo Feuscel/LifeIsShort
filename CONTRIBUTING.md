@@ -43,16 +43,26 @@ Instrumented tests require a connected Android device or emulator. Changes to ac
 
 For a new feed, keep detection specific to its app. Use visible structure and IDs, avoid user text, and test that ordinary content stays open. Check repeated events and app switches before requesting review.
 
-## Pull requests
+## Commit subjects and pull requests
 
-Start every pull request title with one of these category tags:
+Start every non-merge commit subject and PR title with exactly one category, one space and a short action in English.
 
 - `[FEATURE]` for new user-facing functionality.
 - `[BUGFIX]` for a bug fix.
 - `[DOCS]` for documentation-only changes.
 - `[CHORE]` for maintenance and other non-feature changes.
 
-For example: `[DOCS] Require an issue and category tag for every PR`.
+Example commit with its issue reference in the body
+
+```text
+[BUGFIX] Show the installed version in Privacy
+
+Refs #54
+```
+
+Keep issue numbers out of subjects and PR titles. For a squash merge, use the validated PR title with a single trailing PR number, for example `[BUGFIX] Show the installed version in Privacy (#55)`. Check the final text because GitHub may suggest the original commit subject. This also applies when merging older PRs.
+
+Run `python3 scripts/check-subjects.py --range origin/main HEAD` before pushing. Use your actual base branch for stacked work. To opt in to local checks, run `git config --local core.hooksPath .githooks` if you do not already use other hooks. CI checks the title and every new non-merge commit, then checks the published subjects on main. Existing history is unchanged.
 
 Include:
 
