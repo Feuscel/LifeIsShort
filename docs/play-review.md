@@ -10,7 +10,9 @@
 | Permissions | The service requires Android system binding. No foreground service, notification, Internet or SMS permissions remain. | Run `bash scripts/check-apk.sh FILE.apk` on a candidate with ANDROID_HOME set. |
 | Screen access | The service receives window events across apps to reset navigation. It checks consent before processing events and inspects a window only for a supported, enabled app. | Test direct Android activation, upgrade and refusal in [TESTING.md](../TESTING.md). |
 | Local data | Preferences may be backed up. Consent is separate and excluded from backup and transfer. Debug diagnostics may log structural IDs. | Check the [bundled privacy policy](../app/src/main/res/raw/privacy.txt) and compare the release manifest with the Data safety form. |
-| Distribution | GitHub builds signed APKs. A local bundle without release credentials is unsigned. The tag workflow uses its run number as version code. | Before using two channels, coordinate version codes across GitHub and Play. Check the installed signer and upgrade path on an internal track. |
+| Distribution | GitHub builds signed APKs. A local bundle without release credentials is unsigned. The tag workflow uses its run number plus one as the stable version code. | Before using two channels, coordinate version codes across GitHub and Play. Check the installed signer and upgrade path on an internal track. |
+
+See [F-Droid and internal Play preparation](distribution.md) for signing and version checks.
 
 ## Store listing assets
 

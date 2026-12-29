@@ -1,0 +1,1 @@
+Testez le consentement, son retrait, la configuration en français et les réglages des fils. Après la mise à jour, ouvrez LIS pour vérifier l’accès à l’écran avant le blocage.
