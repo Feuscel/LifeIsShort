@@ -36,6 +36,7 @@
     <string name="agree_open">Accepter et ouvrir les paramètres</string>
     <string name="agree_enable">Accepter et activer le blocage</string>
     <string name="consent_required">Blocage en pause. Vérifiez l’accès à l’écran pour commencer.</string>
+    <string name="installed_version">Version installée %1$s (%2$d)</string>
     <string name="privacy">Politique de confidentialité</string>
     <string name="withdraw">Retirer mon consentement</string>
     <string name="privacy_online">Lire en ligne</string>
