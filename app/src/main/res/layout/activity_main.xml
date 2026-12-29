@@ -195,7 +195,7 @@
                         android:accessibilityLiveRegion="polite"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Blocked feeds open Inbox" />
+                        tools:text="Blocked feeds open Profile" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/forYouSwitch"
@@ -212,6 +212,11 @@
                         style="@style/SettingsSwitch"
                         android:text="@string/friends" />
 
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/tiktokDmSwitch"
+                        style="@style/SettingsSwitch"
+                        android:text="@string/tiktok_dm_videos" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/allTikTokButton"
                         style="@style/Widget.Material3.Button.TextButton"
@@ -220,7 +225,7 @@
                         android:layout_marginStart="8dp"
                         android:layout_marginEnd="8dp"
                         android:minHeight="48dp"
-                        tools:text="Block all sources" />
+                        tools:text="Block all four" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

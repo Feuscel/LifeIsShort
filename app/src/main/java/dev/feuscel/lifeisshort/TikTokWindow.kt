@@ -1,6 +1,7 @@
 package dev.feuscel.lifeisshort
 
 import android.graphics.Rect
+import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 
 /** Recognize the bottom navigation before checking the upper feed tabs. */
@@ -9,18 +10,18 @@ internal class TikTokWindow(private val root: AccessibilityNodeInfo) {
     private val rect = Rect()
     private val screen = TikTokScreen()
     private var remaining = 1500
-    private var inbox: AccessibilityNodeInfo? = null
+    private var profile: AccessibilityNodeInfo? = null
 
     fun inspect(onScreen: (TikTokScreen, AccessibilityNodeInfo) -> Unit) {
         if (bounds.isEmpty) return
         try {
             visit(root, bottom = true)
-            val button = inbox ?: return
+            val button = profile ?: return
             if (!screen.hasNavigation()) return
             if (screen.needsFeedTabs()) visit(root, bottom = false)
             if (remaining > 0) onScreen(screen, button)
         } finally {
-            inbox?.recycle()
+            profile?.recycle()
         }
     }
 
@@ -45,7 +46,8 @@ internal class TikTokWindow(private val root: AccessibilityNodeInfo) {
             bounds.contains(rect.centerX(), rect.centerY()) &&
             (if (bottom) rect.centerY() >= edge else rect.centerY() <= edge)
         val selected = selectedParent || (control &&
-            (node.isSelected || node.isChecked || node.collectionItemInfo?.isSelected == true))
+            (node.isSelected || node.isChecked || node.collectionItemInfo?.isSelected == true ||
+                (Build.VERSION.SDK_INT >= 30 && TikTokTab.isSelectedLabel(node.stateDescription))))
         val click = if (control && node.isClickable && node.isEnabled && node.isVisibleToUser) {
             node
         } else ancestor
@@ -57,10 +59,10 @@ internal class TikTokWindow(private val root: AccessibilityNodeInfo) {
             val tab = TikTokTab.match(description) ?: TikTokTab.match(node.text)
             if (tab != null) {
                 screen.observe(tab, bottom, selected || TikTokTab.isSelectedLabel(description))
-                if (bottom && tab == TikTokTab.INBOX && click != null &&
-                    inbox == null && click.packageName == root.packageName
+                if (bottom && tab == TikTokTab.PROFILE && click != null &&
+                    profile == null && click.packageName == root.packageName
                 ) {
-                    inbox = AccessibilityNodeInfo.obtain(click)
+                    profile = AccessibilityNodeInfo.obtain(click)
                 }
             }
         }

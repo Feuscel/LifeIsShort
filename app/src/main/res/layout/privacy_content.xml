@@ -11,6 +11,12 @@
         android:paddingTop="12dp"
         android:paddingEnd="24dp">
 
+        <TextView
+            android:id="@+id/installedVersion"
+            style="@style/GuideBody"
+            android:layout_marginBottom="12dp"
+            android:textIsSelectable="true" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/withdrawConsent"
             style="@style/GuideAction"

@@ -2,7 +2,7 @@ LifeIsShort (LIS) by Feuscel
 
 Screen access
 
-Android accessibility access can expose screen content and allow actions in other apps. After you agree and enable the service, LifeIsShort checks the active app to detect changes. In supported apps you enable, it uses visible controls, view identifiers and TikTok navigation labels to recognize the feeds you select. It can go back, select Instagram Home or open TikTok Inbox.
+Android accessibility access can expose screen content and allow actions in other apps. After you agree and enable the service, LifeIsShort checks the active app to detect changes. In supported apps you enable, it uses visible controls, view identifiers and TikTok navigation labels to recognize the feeds you select. It can go back, select Instagram Home or open TikTok Profile. If enabled, it goes back to the chat when a shared TikTok video opens.
 
 LifeIsShort processes this information in memory on your device. It does not save or share screen content. The release app has no Internet permission, advertising or analytics. It has no accounts and sends no data to the developer. Opening an external help link uses your browser and the destination site’s privacy policy applies.
 

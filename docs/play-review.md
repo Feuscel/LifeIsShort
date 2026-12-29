@@ -24,9 +24,9 @@ GitHub Pages serves the landing page from `index.html` and the policy from `priv
 
 ## Accessibility declaration and demo
 
-LifeIsShort is a digital wellbeing app. Its primary purpose is reducing unwanted scrolling. Leave the accessibility tool flag unset. A usage timer can identify an app but cannot distinguish a feed from an inbox. Each rule is user-selected and deterministic. Reels can trigger Home or Back, Shorts trigger Back, and selected TikTok feeds trigger Inbox. Review the [AccessibilityService policy](https://support.google.com/googleplay/android-developer/answer/10964491) and declare the API in Play Console.
+LifeIsShort is a digital wellbeing app. Its primary purpose is reducing unwanted scrolling. Leave the accessibility tool flag unset. A usage timer can identify an app but cannot distinguish a feed from an inbox. Each rule is user-selected and deterministic. Reels can trigger Home or Back, Shorts trigger Back, and selected TikTok feeds trigger Profile. Show the separate DM option returning a shared TikTok video to a test conversation with Back. Review the [AccessibilityService policy](https://support.google.com/googleplay/android-developer/answer/10964491) and declare the API in Play Console.
 
-Record a continuous demo with test accounts. Start with **Not now**, show that feeds remain accessible, select rules, reopen the disclosure and agree. Show the Android permission switch, each rule, a regular video, an empty inbox, withdrawal and disabled blocking. Keep real messages and identifying information out of the recording.
+Record a continuous demo with test accounts. Start with **Not now**, show that feeds remain accessible, select rules, reopen the disclosure and agree. Show the Android permission switch, each rule, a regular video, a test profile, withdrawal and disabled blocking. Keep real messages and identifying information out of the recording.
 
 ## Outstanding owner checks
 

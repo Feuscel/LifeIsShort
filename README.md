@@ -20,11 +20,13 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 | --- | --- | --- |
 | Instagram Reels | Choose Home, the Reels tab and Direct Messages separately | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) |
 | YouTube Shorts | One independent switch, off by default | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#youtube-shorts) |
-| TikTok | Redirect For You, Following or Friends to Inbox | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
+| TikTok | Redirect For You, Following or Friends to Profile | Profile and DM controls unreleased · Inbox in [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
 
 **Want to keep shared clips?** Block Home and the Reels tab, then leave Direct Messages off. Select all three to block every detected Reel, including those opened from an unknown source.
 
-**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Inbox when it recognizes a selected feed. Other tabs and videos shared in chats remain available. **Block all feeds** covers these three tabs.
+**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Profile when it recognizes a selected feed. **Block all four** also enables DM video blocking. **Unblock all four** clears all four switches.
+
+**Block videos opened in DMs** has its own switch and starts off. When enabled, LIS goes back once when it detects a video opened from a TikTok conversation. You can use this rule alone. Detection depends on TikTok exposing a recognizable chat and video viewer.
 
 LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App updates sometimes change screen identifiers and break detection. [Report a missed feed or unexpected redirect](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml).
 
@@ -77,7 +79,7 @@ sha256sum -c LifeIsShort-1.3.0.apk.sha256
 
 **Upgrading from v1.3.0 to the development build?** Open LIS once and read the disclosure. Choose **Agree and start blocking** if Android access is already on, or **Agree and open settings** to enable it. Until you agree, blocking stays paused. **Not now** lets you configure feeds without granting consent. You can stop processing under **Privacy policy → Withdraw consent**. Turn off the service in Android settings to revoke system access.
 
-Android grants accessibility services broad access to the active window. LifeIsShort checks visible screen structure and view IDs in supported apps you enable. For TikTok, it also compares navigation labels near the screen edges against known tab names. It can go back, tap Instagram Home or open TikTok Inbox.
+Android grants accessibility services broad access to the active window. LifeIsShort checks visible screen structure and view IDs in supported apps you enable. For TikTok, it also compares navigation labels near the screen edges against known tab names. It can go back, tap Instagram Home or open TikTok Profile.
 
 - Settings are saved locally and may be included in Android backups. The app requests no Internet permission and includes no analytics.
 - TikTok tab labels are compared locally and never stored or logged. Debug builds may log structural view IDs locally.

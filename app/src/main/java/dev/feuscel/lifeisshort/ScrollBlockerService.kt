@@ -2,6 +2,8 @@ package dev.feuscel.lifeisshort
 
 import android.accessibilityservice.AccessibilityService
 import android.content.pm.ApplicationInfo
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -14,6 +16,16 @@ class ScrollBlockerService : AccessibilityService() {
     private val navigation = InstagramNavigation()
     private val shorts = YouTubeShorts()
     private val tikTok = TikTokNavigation()
+    private val dm = TikTokDm()
+    private var dmPackage: String? = null
+    private val dmHandler = Handler(Looper.getMainLooper())
+
+    private fun clearDm() {
+        dmHandler.removeCallbacksAndMessages(null)
+        dm.reset()
+        dmPackage = null
+    }
+
     private var lastSourceDiagnosticAt = 0L
     private var lastSourceDiagnosticContext = ScreenContext.UNKNOWN
 
@@ -33,6 +45,7 @@ class ScrollBlockerService : AccessibilityService() {
         }
 
         val packageName = event.packageName?.toString()
+        if (dmPackage != null && packageName != dmPackage) clearDm()
         val app = TargetApp.fromPackage(packageName)
         val windowChanged = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
         if (windowChanged) {
@@ -56,8 +69,15 @@ class ScrollBlockerService : AccessibilityService() {
             }
             TargetApp.TIKTOK -> {
                 val blocked = ScrollBlockerSettings.tikTokFeeds(this)
-                if (blocked.isEmpty()) return tikTok.reset()
-                withActiveRoot(app, packageName) { handleTikTok(it, blocked) }
+                val blockDm = ScrollBlockerSettings.blockTikTokDmVideos(this)
+                if (!blockDm) clearDm()
+                if (blocked.isEmpty() && !blockDm) return reset(app)
+                val activity = if (windowChanged) event.className?.toString()
+                    ?.substringAfterLast('.')?.takeIf { it.endsWith("Activity") } else null
+                val click = event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
+                withActiveRoot(app, packageName) { root ->
+                    inspectTikTok(root, blocked, blockDm, click, activity)
+                }
             }
             TargetApp.YOUTUBE -> withActiveRoot(app, packageName) { root ->
                 if (shorts.shouldGoBack(root.windowId) { id -> hasVisibleView(root, id) }) {
@@ -80,20 +100,68 @@ class ScrollBlockerService : AccessibilityService() {
         }
     }
 
-    private fun handleTikTok(root: AccessibilityNodeInfo, blocked: Set<TikTokFeed>) {
-        TikTokWindow(root).inspect { screen, inbox ->
-            if (!tikTok.shouldOpenInbox(screen, blocked, SystemClock.uptimeMillis())) return@inspect
-            val active = rootInActiveWindow ?: return@inspect
-            try {
-                if (active.windowId == root.windowId && active.packageName?.toString() == root.packageName?.toString() &&
-                    inbox.refresh() && inbox.isVisibleToUser && inbox.isClickable &&
-                    inbox.isEnabled && !inbox.isSelected && inbox.windowId == active.windowId
-                ) {
-                    inbox.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                }
-            } finally {
-                active.recycle()
+    private fun inspectTikTok(
+        root: AccessibilityNodeInfo, blocked: Set<TikTokFeed>, blockDm: Boolean,
+        click: Boolean, activity: String?, retry: Boolean = false
+    ) {
+        var hasBar = false
+        TikTokWindow(root).inspect { screen, profile ->
+            hasBar = true
+            if (blockDm && dm.hasChatOrigin && screen.feed() == null &&
+                TikTokDmWindow(root).inspect(dm, SystemClock.uptimeMillis(), click, activity,
+                    behindNavigation = true)
+            ) {
+                clearDm()
+                goBack(root, TargetApp.TIKTOK)
+            } else {
+                clearDm()
+                if (!retry && blocked.isNotEmpty()) handleTikTok(root, blocked, screen, profile)
             }
+        }
+        if (!blockDm || hasBar) return
+        val pkg = root.packageName?.toString() ?: return
+        dmPackage = pkg
+        val now = SystemClock.uptimeMillis()
+        if (TikTokDmWindow(root).inspect(dm, now, click, activity)) {
+            clearDm()
+            goBack(root, TargetApp.TIKTOK)
+        } else if (!retry && (click || activity != null) && dm.awaitingViewer(now)) {
+            // TikTok can finish opening a video without another accessibility event.
+            // Retain only the package, never the clicked node or its content.
+            dmHandler.removeCallbacksAndMessages(null)
+            for (delay in listOf(300L, 950L)) {
+                dmHandler.postDelayed({ recheckDm(pkg) }, delay)
+            }
+        }
+    }
+
+    private fun recheckDm(pkg: String) {
+        val app = TargetApp.TIKTOK
+        if (dmPackage != pkg || !dm.awaitingViewer(SystemClock.uptimeMillis())) return
+        if (!ScreenConsent.granted(this) || !ScrollBlockerSettings.isAppEnabled(this, app) ||
+            !ScrollBlockerSettings.blockTikTokDmVideos(this)
+        ) return clearDm()
+        withActiveRoot(app, pkg) { root ->
+            if (!root.refresh() || root.packageName?.toString() != pkg) return@withActiveRoot
+            inspectTikTok(root, emptySet(), true, false, null, retry = true)
+        }
+    }
+
+    private fun handleTikTok(
+        root: AccessibilityNodeInfo, blocked: Set<TikTokFeed>,
+        screen: TikTokScreen, profile: AccessibilityNodeInfo
+    ) {
+        if (!tikTok.shouldOpenProfile(screen, blocked, SystemClock.uptimeMillis())) return
+        val active = rootInActiveWindow ?: return
+        try {
+            if (active.windowId == root.windowId && active.packageName?.toString() == root.packageName?.toString() &&
+                profile.refresh() && profile.isVisibleToUser && profile.isClickable &&
+                profile.isEnabled && !profile.isSelected && profile.windowId == active.windowId
+            ) {
+                profile.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            }
+        } finally {
+            active.recycle()
         }
     }
 
@@ -133,7 +201,10 @@ class ScrollBlockerService : AccessibilityService() {
     private fun reset(app: TargetApp) = when (app) {
         TargetApp.INSTAGRAM -> navigation.reset()
         TargetApp.YOUTUBE -> shorts.reset()
-        TargetApp.TIKTOK -> tikTok.reset()
+        TargetApp.TIKTOK -> {
+            clearDm()
+            tikTok.reset()
+        }
     }
 
     /** Recheck focus before sending a system-wide action. */
@@ -141,7 +212,8 @@ class ScrollBlockerService : AccessibilityService() {
         val active = rootInActiveWindow
         try {
             if (active == null || active.windowId != root.windowId ||
-                active.packageName?.toString() != app.packageName
+                active.packageName?.toString() != root.packageName?.toString() ||
+                TargetApp.fromPackage(active.packageName?.toString()) != app
             ) {
                 reset(app)
             } else if (!performGlobalAction(GLOBAL_ACTION_BACK)) {
@@ -293,9 +365,15 @@ class ScrollBlockerService : AccessibilityService() {
         )
     }
 
+    override fun onDestroy() {
+        clearDm()
+        super.onDestroy()
+    }
+
     override fun onInterrupt() {
         navigation.reset()
         shorts.reset()
+        clearDm()
         tikTok.reset()
     }
 
