@@ -79,3 +79,8 @@ Keep commits understandable and update documentation when behavior, permissions,
 - [Device tests for the development branch](docs/testing.md) and [setup preview](docs/images/setup-guide.png)
 - [Building, signing and verifying releases](docs/releasing.md)
 - [Distribution and Play review](docs/distribution.md)
+
+Dependabot groups weekly updates for Gradle and GitHub Actions. Its generated
+PRs use [the maintenance issue](https://github.com/Feuscel/LifeIsShort/issues/63)
+when the body has no issue reference. Review the upstream changes and all checks
+before merging. Keep full commit hashes on actions and version comments alongside them.
