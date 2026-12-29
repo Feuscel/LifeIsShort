@@ -1,4 +1,4 @@
-<!-- Prefix the PR title with [FEATURE], [BUGFIX], [DOCS], or [CHORE]. -->
+<!-- Prefix every commit subject and the PR title with [FEATURE], [BUGFIX], [DOCS], or [CHORE]. -->
 
 ## Related issue (required)
 
@@ -16,6 +16,7 @@ Describe the change and the problem it solves.
 
 ## Checklist
 
+- [ ] Commit subjects use a single category and keep issue references in the body.
 - [ ] I updated relevant documentation.
 - [ ] I linked the issue this PR addresses.
 - [ ] I removed private or identifying information from screenshots and logs.

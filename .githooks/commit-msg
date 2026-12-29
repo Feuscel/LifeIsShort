@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git creates the subject for a merge commit.
+test ! -f "$(git rev-parse --git-path MERGE_HEAD)" || exit 0
+exec python3 scripts/check-subjects.py --message "$1"

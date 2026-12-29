@@ -1,0 +1,35 @@
+name: Commit naming
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  subjects:
+    name: Validate commit subjects
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test naming rules
+        run: bash scripts/test-subjects.sh
+      - name: Check PR title and each new commit
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/check-subjects.py --title="$TITLE" --range "$BASE" "$HEAD"
+      - name: Check published subjects including squash titles
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: python3 scripts/check-subjects.py --merged --range "$BASE" "$HEAD"

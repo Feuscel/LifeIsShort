@@ -10,6 +10,7 @@
 ## Issue and pull request workflow
 
 - Before editing project files, search GitHub issues for the work; use an existing issue or create one first. Keep the change focused and include the issue number in the branch name where practical.
+- Use the same single category prefix for every non-merge commit as for PR titles. Put issue references in the body. Run `python3 scripts/check-subjects.py --range BASE HEAD` with the actual base ref. For authorized squash merges, explicitly set the subject to the validated PR title plus one trailing `(#PR_NUMBER)`. Check the resulting subject.
 - PR titles must start with exactly one of `[FEATURE]`, `[BUGFIX]`, `[DOCS]`, or `[CHORE]`. The PR body must reference the earlier issue as `Closes #123` or `Refs #123`; run relevant checks and review the diff before opening it.
 - For GitHub issue/PR bodies and comments, use actual line breaks, never visible literal `\\n` escapes. Prefer a temporary body file or safely quoted multiline shell string; verify the posted body with `gh issue view` or `gh pr view` and correct formatting if needed.
 - Follow `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, and the workflows in `.github/workflows/` for details.
