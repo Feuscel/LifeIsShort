@@ -1,6 +1,6 @@
 # Test vertical video blocking
 
-Run the [development checks](CONTRIBUTING.md#development-setup) first.
+Run the [development checks](../CONTRIBUTING.md#development-setup) first.
 Use a test account and record the app version, Android version and device model.
 
 ## Android 17 device tests
@@ -135,7 +135,7 @@ after routing changes.
 - Run `aapt dump xmltree FILE.apk AndroidManifest.xml`. Confirm ScrollBlockerService still requires `android.permission.BIND_ACCESSIBILITY_SERVICE` and has no foreground service type.
 - Enable the service in Android settings. Leave LIS, test each supported feed, then reopen LIS and confirm the service is still active. Repeat after a reboot and after disabling and re-enabling the service. Check that LIS never requests notification access.
 
-See the [Google Play review checklist](docs/play-review.md) before preparing a store submission.
+See the [Google Play review checklist](play-review.md) before preparing a store submission.
 
 ## English and French onboarding
 

@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="logo.svg" width="88" alt="LifeIsShort hourglass">
+  <img src="docs/images/logo.svg" width="88" alt="LifeIsShort hourglass">
   <h1>LifeIsShort</h1>
   <p><strong>Keep the conversations. Skip the endless scroll.</strong></p>
   <p>Choose which short video feeds to block on Android.</p>
   <p><a href="https://github.com/Feuscel/LifeIsShort/releases/latest"><strong>Download for Android</strong></a> · <a href="docs/installation.md">Setup help</a> · <a href="https://lis.feuscel.dev/privacy/">Privacy</a></p>
-  <img src="docs/settings.png" width="480" alt="LifeIsShort in light and dark mode, with separate switches for TikTok feeds and Instagram Reels">
+  <img src="docs/images/settings.png" width="480" alt="LifeIsShort in light and dark mode, with separate switches for TikTok feeds and Instagram Reels">
 </div>
 
 ## What can I block?
@@ -38,4 +38,4 @@ These checks happen on your phone. LifeIsShort has no internet permission and us
 
 App updates can change how a feed opens. If LifeIsShort misses one, [report a problem](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml). Include your app versions and leave out private conversations.
 
-[Suggest an app](https://github.com/Feuscel/LifeIsShort/issues/new?template=feature_request.yml) · [Test a feed](TESTING.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT license](LICENSE)
+[Suggest an app](https://github.com/Feuscel/LifeIsShort/issues/new?template=feature_request.yml) · [Test a feed](docs/testing.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT license](LICENSE)
