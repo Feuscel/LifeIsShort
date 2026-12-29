@@ -17,7 +17,7 @@ Prepared for Feuscel, package `dev.feuscel.lifeisshort`. These answers describe 
 
 **Why is this API necessary?** Users choose particular short-video feeds to avoid while continuing to use messaging and other features in the same apps. App usage timers cannot distinguish these screens. Android accessibility events let LIS identify changes in the active app. After consent, LIS checks the view structure and identifiers for supported apps the user enables. It also compares TikTok navigation labels near the screen edges.
 
-**What actions are automated?** The user selects each rule. On a matching Instagram Reels viewer, LIS returns to Home or goes back. On a YouTube Shorts viewer, LIS goes back. On selected TikTok feeds, LIS taps Profile. These are fixed rules. LIS does not make purchases, send messages, change system settings or decide new tasks.
+**What actions are automated?** The user selects each rule. On a matching Instagram Reels viewer, LIS returns to Home or goes back. On a YouTube Shorts viewer, LIS goes back. On selected TikTok feeds, LIS taps Profile. A separate opt-in TikTok rule sends Back once when a video opens from a conversation. It checks layout and activity transitions without reading message text. These are fixed rules. LIS does not make purchases, send messages, change system settings or decide new tasks.
 
 **What can the user control?** Read the disclosure, decline, configure switches, or agree and enable the service in Android settings. Withdraw consent under Privacy policy to pause processing. Turn off the system service to revoke Android access.
 

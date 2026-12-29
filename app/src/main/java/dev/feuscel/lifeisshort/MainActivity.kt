@@ -96,6 +96,12 @@ class MainActivity : AppCompatActivity() {
                 refreshSourceControls()
             }
         }
+        findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).setOnCheckedChangeListener { _, enabled ->
+            if (!updatingSourceControls) {
+                ScrollBlockerSettings.setBlockTikTokDmVideos(this, enabled)
+                refreshSourceControls()
+            }
+        }
         for (control in tiktokSwitches.values) {
             control.contentDescription = getString(R.string.block_tiktok_feed, control.text)
             control.setOnCheckedChangeListener { _, _ ->
@@ -106,9 +112,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<MaterialButton>(R.id.allTikTokButton).setOnClickListener {
-            val all = TikTokFeed.entries.toSet()
-            val feeds = if (ScrollBlockerSettings.tikTokFeeds(this) == all) emptySet() else all
-            ScrollBlockerSettings.setTikTokFeeds(this, feeds)
+            val allChecked = tiktokSwitches.values.all { it.isChecked } &&
+                findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).isChecked
+            ScrollBlockerSettings.setAllTikTok(this, !allChecked)
             refreshSourceControls()
         }
         youtubeEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
@@ -152,6 +158,11 @@ class MainActivity : AppCompatActivity() {
     private fun showPrivacy() {
         val builder = MaterialAlertDialogBuilder(this)
         val content = layoutInflater.cloneInContext(builder.context).inflate(R.layout.privacy_content, null)
+        val installed = packageManager.getPackageInfo(packageName, 0)
+        content.findViewById<TextView>(R.id.installedVersion).text = getString(
+            R.string.installed_version, installed.versionName,
+            androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(installed)
+        )
         content.findViewById<TextView>(R.id.policyText).text =
             resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
         content.findViewById<Button>(R.id.onlinePolicy).setOnClickListener {
@@ -306,12 +317,18 @@ class MainActivity : AppCompatActivity() {
         tiktokEnabledSwitch.isChecked = enabled
         findViewById<View>(R.id.tiktokOptionsContainer).visibility = if (enabled) View.VISIBLE else View.GONE
         val feeds = ScrollBlockerSettings.tikTokFeeds(this)
+        val blockDm = ScrollBlockerSettings.blockTikTokDmVideos(this)
+        findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).isChecked = blockDm
         for ((feed, control) in tiktokSwitches) control.isChecked = feed in feeds
         findViewById<TextView>(R.id.tiktokSummary).setText(
-            if (feeds.isEmpty()) R.string.tiktok_none else R.string.tiktok_summary
+            when {
+                feeds.isNotEmpty() -> R.string.tiktok_summary
+                blockDm -> R.string.tiktok_dm_only
+                else -> R.string.tiktok_none
+            }
         )
         findViewById<MaterialButton>(R.id.allTikTokButton).setText(
-            if (feeds.size == TikTokFeed.entries.size) R.string.unblock_all_tiktok
+            if (blockDm && feeds.size == TikTokFeed.entries.size) R.string.unblock_all_tiktok
             else R.string.block_all_tiktok
         )
     }

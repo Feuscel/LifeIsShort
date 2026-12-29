@@ -20,11 +20,13 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 | --- | --- | --- |
 | Instagram Reels | Choose Home, the Reels tab and Direct Messages separately | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) |
 | YouTube Shorts | One independent switch, off by default | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#youtube-shorts) |
-| TikTok | Redirect For You, Following or Friends to Profile | Profile redirect in development · [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
+| TikTok | Redirect For You, Following or Friends to Profile | Profile and DM controls unreleased · Inbox in [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
 
 **Want to keep shared clips?** Block Home and the Reels tab, then leave Direct Messages off. Select all three to block every detected Reel, including those opened from an unknown source.
 
-**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Profile when it recognizes a selected feed. Other tabs and videos shared in chats remain available. **Block all feeds** covers these three tabs.
+**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Profile when it recognizes a selected feed. **Block all four** also enables DM video blocking. **Unblock all four** clears all four switches.
+
+**Block videos opened in DMs** has its own switch and starts off. When enabled, LIS goes back once when it detects a video opened from a TikTok conversation. You can use this rule alone. Detection depends on TikTok exposing a recognizable chat and video viewer.
 
 LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App updates sometimes change screen identifiers and break detection. [Report a missed feed or unexpected redirect](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml).
 
