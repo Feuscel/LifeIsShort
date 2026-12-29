@@ -15,3 +15,17 @@ Merge the reviewed PR and wait for Android verification on main. Push a fresh
 version tag on that exact commit to trigger [the release workflow](.github/workflows/release.yml).
 Confirm its signature and checksum steps pass and both the APK and checksum
 appear on GitHub Releases. Never upload an unsigned build or reuse a tag.
+
+## Before sharing any build
+
+- [ ] Choose a fresh version name and supply both Gradle variables. Plain local builds use `0.0.0-local.1 (1)`. CI builds use the run ID and attempt. Neither is a public version. For Play use the [internal bundle check](docs/distribution.md#google-play-internal-test) and check the highest uploaded code across tracks.
+- [ ] For a device test, use a unique suffix such as `-dm.3`. Keep the code compatible with the intended installation. Generate the APK, HTML and checksums together in a fresh directory. Example for a private debug test only:
+
+```bash
+export APP_VERSION_NAME=1.4.0-dm.3 APP_VERSION_CODE=8
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+python3 scripts/test-kit.py app/build/outputs/apk/debug/app-debug.apk build/test-kits
+```
+
+- [ ] Run `sha256sum -c *.sha256` inside the generated folder. Check the installed version, HTML title, report, both policy languages and any additional test instructions against that exact APK. Never reuse a previous checklist for a different build.
+- [ ] For a stable release, use the tag workflow above. It checks the newest stable tag, version, APK filename, embedded source revision, policies, signature and checksum. Compare the release notes, README, website and store changelogs against the shipped features. Label differences between public and test builds explicitly.
