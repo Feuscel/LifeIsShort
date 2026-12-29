@@ -2,6 +2,7 @@
 # Verify the unsigned input before handing it to the registered upload signer.
 set -euo pipefail
 bundle=${1:?Pass the unsigned AAB}
+bash scripts/check-version.sh internal
 tool=${BUNDLETOOL_JAR:?Point BUNDLETOOL_JAR at the official bundletool JAR}
 java -jar "$tool" validate --bundle="$bundle" >/dev/null
 manifest=$(java -jar "$tool" dump manifest --bundle="$bundle")

@@ -13,6 +13,18 @@ val hasReleaseSigning = listOf(
     releaseKeyPassword
 ).all { !it.isNullOrBlank() }
 
+val buildName = providers.environmentVariable("APP_VERSION_NAME").orNull
+val buildCode = providers.environmentVariable("APP_VERSION_CODE").orNull
+require((buildName == null) == (buildCode == null)) {
+    "Set APP_VERSION_NAME and APP_VERSION_CODE together"
+}
+require(buildName == null || buildName.matches(Regex("""(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}(-[a-z][a-z0-9-]*(\.\d+)+)?"""))) {
+    "Expected X.Y.Z or X.Y.Z-channel.N"
+}
+require(buildCode == null || (buildCode.toIntOrNull() in 1..2100000000 && buildCode.toInt().toString() == buildCode)) {
+    "Expected a positive Android version code up to 2100000000"
+}
+
 android {
     namespace = "dev.feuscel.lifeisshort"
     compileSdk {
@@ -23,8 +35,8 @@ android {
         applicationId = "dev.feuscel.lifeisshort"
         minSdk = 24
         targetSdk = 37
-        versionCode = providers.environmentVariable("APP_VERSION_CODE").orElse("1").get().toInt()
-        versionName = providers.environmentVariable("APP_VERSION_NAME").orElse("1.0").get()
+        versionCode = buildCode?.toInt() ?: 1
+        versionName = buildName ?: "0.0.0-local.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

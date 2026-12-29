@@ -54,9 +54,11 @@ jobs:
           done
 
           version="${GITHUB_REF_NAME#v}"
+          export APP_VERSION_NAME="$version" APP_VERSION_CODE="$((GITHUB_RUN_NUMBER + 1))"
+          bash scripts/check-version.sh release
           echo "version_name=$version" >> "$GITHUB_OUTPUT"
           # Code 8 is reserved for the first internal test. Keep stable upgrades increasing.
-          echo "version_code=$((GITHUB_RUN_NUMBER + 1))" >> "$GITHUB_OUTPUT"
+          echo "version_code=$APP_VERSION_CODE" >> "$GITHUB_OUTPUT"
 
           keystore_path="$RUNNER_TEMP/lifeisshort-release.keystore"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
@@ -64,6 +66,9 @@ jobs:
           echo "keystore_path=$keystore_path" >> "$GITHUB_OUTPUT"
 
       - name: Run tests and lint
+        env:
+          APP_VERSION_NAME: ${{ steps.release.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.release.outputs.version_code }}
         run: ./gradlew testDebugUnitTest lintDebug
 
       - name: Assemble signed release APK
@@ -112,7 +117,7 @@ jobs:
         env:
           APP_VERSION_NAME: ${{ steps.release.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.release.outputs.version_code }}
-        run: bash scripts/check-apk.sh "${{ steps.artifact.outputs.apk_path }}"
+        run: bash scripts/check-apk.sh "${{ steps.artifact.outputs.apk_path }}" release
 
       - name: Publish GitHub Release
         env:

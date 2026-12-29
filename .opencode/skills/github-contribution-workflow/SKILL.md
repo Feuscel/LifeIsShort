@@ -12,6 +12,10 @@ description: GitHub issues, gh CLI, pull requests, PR titles, Closes/Refs refere
 - Before opening a PR, run checks relevant to the change, review the final diff, and complete `.github/PULL_REQUEST_TEMPLATE.md`.
 - Publish only through `.github/workflows/release.yml` with a new `vMAJOR.MINOR.PATCH` tag. Do not manually create releases or bypass signing, signature, or checksum verification. Confirm the workflow succeeded and both APK and checksum assets are present before reporting publication; report missing secrets or permissions as blockers.
 
+## Every build shared for testing
+
+Follow [the build handoff checklist](../../../RELEASING.md#before-sharing-any-build). Use a fresh version name and explicit code, generate the debug APK and HTML together with `scripts/test-kit.py`, and verify their checksums. Always state the version, code, channel and any physical testing still needed. Keep custom test instructions consistent with the packaged policies and enabled features.
+
 ## Release checklist
 
 1. Compare the latest published tag with the intended commit on main. Confirm CI passed for that commit. Check that the release workflow passes the tag without its leading `v` as `APP_VERSION_NAME` and an increasing `APP_VERSION_CODE` to Gradle. Local debug builds can have different defaults.
