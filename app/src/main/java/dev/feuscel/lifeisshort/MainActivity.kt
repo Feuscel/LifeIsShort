@@ -158,6 +158,11 @@ class MainActivity : AppCompatActivity() {
     private fun showPrivacy() {
         val builder = MaterialAlertDialogBuilder(this)
         val content = layoutInflater.cloneInContext(builder.context).inflate(R.layout.privacy_content, null)
+        val installed = packageManager.getPackageInfo(packageName, 0)
+        content.findViewById<TextView>(R.id.installedVersion).text = getString(
+            R.string.installed_version, installed.versionName,
+            androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(installed)
+        )
         content.findViewById<TextView>(R.id.policyText).text =
             resources.openRawResource(R.raw.privacy).bufferedReader().use { it.readText() }
         content.findViewById<Button>(R.id.onlinePolicy).setOnClickListener {

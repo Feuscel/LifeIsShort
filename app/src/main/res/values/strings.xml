@@ -36,6 +36,7 @@
     <string name="agree_open">Agree and open settings</string>
     <string name="agree_enable">Agree and start blocking</string>
     <string name="consent_required">Blocking paused. Review screen access to start.</string>
+    <string name="installed_version">Installed version %1$s (%2$d)</string>
     <string name="privacy">Privacy policy</string>
     <string name="withdraw">Withdraw consent</string>
     <string name="privacy_online">Read online</string>

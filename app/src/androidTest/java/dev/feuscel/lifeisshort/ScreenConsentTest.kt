@@ -59,6 +59,11 @@ class ScreenConsentTest {
             ScreenConsent.set(context, false)
             ActivityScenario.launch(MainActivity::class.java).use {
                 onView(withId(R.id.reminderPrivacy)).inRoot(isDialog()).perform(scrollTo(), click())
+                val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                val code = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)
+                onView(withId(R.id.installedVersion))
+                    .inRoot(withDecorView(hasDescendant(withId(R.id.policyText))))
+                    .check(matches(withText(context.getString(R.string.installed_version, info.versionName, code))))
                 onView(withText(R.string.guide_close))
                     .inRoot(withDecorView(hasDescendant(withId(R.id.policyText))))
                     .perform(click())
