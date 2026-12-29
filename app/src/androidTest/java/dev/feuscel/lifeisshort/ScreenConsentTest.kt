@@ -1,5 +1,6 @@
 package dev.feuscel.lifeisshort
 
+import android.view.ViewTreeObserver
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -15,6 +16,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,13 +93,31 @@ class ScreenConsentTest {
                 if (needsSetup) reminderDismissButton().perform(click())
                 assertTrue(ScreenConsent.granted(context))
                 settingsButton(R.id.privacyButton).perform(scrollTo(), click())
-                onView(withId(R.id.withdrawConsent))
+                val withdraw = onView(withId(R.id.withdrawConsent))
                     .inRoot(withDecorView(hasDescendant(withId(R.id.policyText))))
-                    .check(matches(withText(R.string.withdraw)))
+                withdraw.check(matches(withText(R.string.withdraw)))
                     .check(matches(isCompletelyDisplayed()))
-                    .perform(click())
-                settingsButton(R.id.privacyButton).check(matches(isDisplayed()))
-                assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
+
+                // Watch the actual activity window while the policy dialog is dismissed.
+                val focused = CountDownLatch(1)
+                val listener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
+                    if (hasFocus) focused.countDown()
+                }
+                scenario.onActivity {
+                    it.window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(listener)
+                }
+                try {
+                    withdraw.perform(click())
+                    InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                    assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
+                    scenario.onActivity { if (it.hasWindowFocus()) focused.countDown() }
+                    assertTrue("Settings must regain focus", focused.await(10, TimeUnit.SECONDS))
+                    settingsButton(R.id.privacyButton).check(matches(isDisplayed()))
+                } finally {
+                    scenario.onActivity {
+                        it.window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(listener)
+                    }
+                }
             }
         } finally {
             ScreenConsent.set(context, previous)
