@@ -19,10 +19,14 @@ GitHub release codes now equal the release workflow run number plus one. Before 
 
 ## F-Droid
 
+Check the [inclusion policy](https://f-droid.org/en/docs/Inclusion_Policy/) and [new app checklist](https://gitlab.com/fdroid/fdroiddata/-/blob/master/.gitlab/merge_request_templates/Default.md) before opening a public request. F-Droid normally expects six months of active public development. The first public-source commit is dated October 4, 2026. Reassess on or after April 4, 2027 if development has remained public and active. Earlier consideration requires evidence for an exception, such as existing users. Download counts alone cannot distinguish users from build verification.
+
+Use **Feuscel** as the author and the project contact email. Keep descriptions, images and release notes in the repository’s Fastlane folders. Check the listing against the actual release and add the changelog for its final code. Search existing F-Droid issues and packaging requests before filing. Explain manual updates because stable codes come from the GitHub release workflow.
+
 Use [reproducible builds](https://f-droid.org/en/docs/Reproducible_Builds/) with the public signed GitHub APK as the reference. The recipe pins the signer and declares NonFreeDep because LIS needs a supported proprietary app to block feeds. Ask maintainers to review that classification. Distribution links the developer alias, public repository, commit history and signing certificate. Audit them before submission if privacy matters.
 
 1. Wait for an approved stable release containing the APK metadata fix. The historical 1.3.0 build reproduces locally but its signed APK contains a dependency metadata block flagged by F-Droid. Do not submit it or the private RC.
-2. Install JDK 25, SDK 37 and the wrapper's Gradle version. Put Android build tools, fdroidserver and apksigcopier on PATH. Use a fresh full Git clone. A linked worktree can change Android's embedded revision information.
+2. Install JDK 25, SDK 37 and the wrapper's Gradle version. Put Android build tools, Gradle, unzip, fdroidserver and apksigcopier on PATH. The helper checks the release signer, package, version and embedded Git revision against the tag. Use a fresh full Git clone. A linked worktree can change Android's embedded revision information.
 3. From the matching stable tag, download the APK and checksum from GitHub Releases. Follow [release verification](../RELEASING.md). Generate the recipe in a clean [fdroiddata](https://gitlab.com/fdroid/fdroiddata) checkout. Replace the example version with the actual public tag.
 
 ```bash
@@ -33,7 +37,7 @@ fdroid scanner -e "$apk"
 bash scripts/fdroid-metadata.sh "$tag" "$apk" > ../fdroiddata/metadata/dev.feuscel.lifeisshort.yml
 cd ../fdroiddata
 fdroid lint -f dev.feuscel.lifeisshort
-fdroid build --test dev.feuscel.lifeisshort
+fdroid build --test --scan-binary --stop dev.feuscel.lifeisshort
 ```
 
 4. Verify with `apksigcopier compare --unsigned SIGNED_GITHUB.apk UNSIGNED_REBUILD.apk`. Resolve differences before asking for inclusion. A local match does not establish a match on F-Droid infrastructure. Confirm build server toolchain availability. Check both Fastlane locales, icon and screenshots, then follow the [submission process](https://f-droid.org/en/docs/Submitting_to_F-Droid/). The template uses manual updates. For later versions append a build entry and update the current version fields without deleting prior entries.

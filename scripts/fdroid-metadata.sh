@@ -15,4 +15,7 @@ line=${info%%$'\n'*}
 code=$(sed -n "s/^package: name='dev[.]feuscel[.]lifeisshort' versionCode='\\([0-9]*\\)' .*/\\1/p" <<< "$line")
 [[ "$code" =~ ^[1-9][0-9]*$ && "$line" == *" versionName='${tag#v}' "* ]] ||
     { echo "Unexpected package, version or code" >&2; exit 1; }
+revision=$(unzip -p "$apk" META-INF/version-control-info.textproto |
+    awk -F '"' '/^[[:space:]]*revision:/ {print $2}')
+[[ "$revision" == "$commit" ]] || { echo "APK revision does not match $tag" >&2; exit 1; }
 sed -e "s/@VERSION@/${tag#v}/g" -e "s/@CODE@/$code/g" -e "s/@COMMIT@/$commit/g" "$template"

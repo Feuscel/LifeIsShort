@@ -4,15 +4,12 @@ AntiFeatures:
 Categories:
   - Digital Wellbeing
 License: MIT
+AuthorName: Feuscel
+AuthorEmail: contact@feuscel.dev
 SourceCode: https://github.com/Feuscel/LifeIsShort
 IssueTracker: https://github.com/Feuscel/LifeIsShort/issues
 
 AutoName: LifeIsShort
-Summary: Block selected short video feeds while keeping messages available
-Description: |-
-  Choose which Instagram Reels and TikTok feeds to block, or leave
-  YouTube Shorts automatically. LifeIsShort uses Android accessibility
-  to identify selected feeds and navigate away from them.
 
 RepoType: git
 Repo: https://github.com/Feuscel/LifeIsShort.git
@@ -31,6 +28,11 @@ Builds:
         build.gradle.kts
 
 AllowedAPKSigningKeys: 163bf9e2d1c0a0e3ded33ea47e6782f99374fdcc3073d4b615cfb8470107b614
+
+MaintainerNotes: |-
+  Update manually because GitHub Actions assigns version codes at release
+  time. A tag checkout alone uses Gradle defaults. Verify each signed
+  release with the upstream scripts/fdroid-metadata.sh helper.
 
 AutoUpdateMode: None
 UpdateCheckMode: None
