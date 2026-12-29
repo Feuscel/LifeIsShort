@@ -17,7 +17,7 @@ internal class TikTokDmWindow(private val root: AccessibilityNodeInfo) {
     private val actions = mutableSetOf<Int>()
 
     fun inspect(
-        dm: TikTokDm, now: Long, click: Boolean, activity: String?, debug: Boolean, behindNavigation: Boolean = false
+        dm: TikTokDm, now: Long, click: Boolean, activity: String?, behindNavigation: Boolean = false
     ): Boolean {
         if (bounds.isEmpty) return false
         // The video pager can also be exposed as a scrolling list. Only descend
@@ -25,7 +25,6 @@ internal class TikTokDmWindow(private val root: AccessibilityNodeInfo) {
         val probing = dm.hasChatOrigin
         visit(root, 0, probing)
         if (remaining <= 0) {
-            if (debug) TikTokDmTrace.add("X")
             dm.reset()
             return false
         }
@@ -33,27 +32,9 @@ internal class TikTokDmWindow(private val root: AccessibilityNodeInfo) {
         val chat = !layout.sharedViewer && composer && thread && !player && !rail && !playbackControl
         // Background tabs can remain in the tree behind a fullscreen overlay.
         // With tabs present, require the complete viewer layout before sending Back.
-        val back = (!behindNavigation || layout.sharedViewer) && dm.shouldReturn(
+        return (!behindNavigation || layout.sharedViewer) && dm.shouldReturn(
             now, chat, click, activity, player, rail, playbackControl, pager, layout.sharedViewer
         )
-        if (debug) TikTokDmTrace.add(buildString {
-            append("S")
-            if (layout.hasHeader) append("H")
-            if (layout.replyBar) append("F")
-            if (layout.actionColumn) append("D")
-            if (pager) append("G")
-            if (actions.isNotEmpty()) append(actions.size.coerceAtMost(3))
-            if (composer) append("E")
-            if (thread) append("L")
-            if (chat) append("C")
-            if (click) append("T")
-            if (activity != null) append("A")
-            if (player) append("V")
-            if (playbackControl) append("P")
-            if (rail) append("R")
-            if (back) append("B")
-        })
-        return back
     }
 
     private fun visit(node: AccessibilityNodeInfo, depth: Int, probing: Boolean) {
@@ -107,18 +88,4 @@ internal class TikTokDmWindow(private val root: AccessibilityNodeInfo) {
             }
         }
     }
-}
-
-/** Debug-only, fixed flags for one test. No messages, labels, IDs or timestamps. */
-internal object TikTokDmTrace {
-    private val frames = mutableListOf<String>()
-    val code: String get() = frames.joinToString("·")
-
-    fun add(flags: String) {
-        if (frames.lastOrNull() == flags) return
-        if (frames.size == 8) frames.removeAt(0)
-        frames.add(flags)
-    }
-
-    fun clear() { frames.clear() }
 }

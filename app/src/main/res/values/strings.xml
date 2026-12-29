@@ -28,7 +28,6 @@
     <string name="friends">Friends</string>
     <string name="tiktok_summary">Blocked feeds open your TikTok Profile.</string>
     <string name="tiktok_dm_videos">Block videos opened in DMs</string>
-    <string name="dm_debug_status">DM test · %1$s</string>
     <string name="tiktok_dm_only">Only DM videos are blocked. Feeds stay open.</string>
     <string name="tiktok_none">Select a feed to redirect to Profile.</string>
     <string name="block_tiktok_feed">Block TikTok %1$s feed</string>

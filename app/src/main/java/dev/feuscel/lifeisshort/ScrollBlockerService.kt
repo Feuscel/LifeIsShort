@@ -104,13 +104,11 @@ class ScrollBlockerService : AccessibilityService() {
         root: AccessibilityNodeInfo, blocked: Set<TikTokFeed>, blockDm: Boolean,
         click: Boolean, activity: String?, retry: Boolean = false
     ) {
-        val debug = blockDm && applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         var hasBar = false
         TikTokWindow(root).inspect { screen, profile ->
             hasBar = true
-            if (debug) TikTokDmTrace.add("N")
             if (blockDm && dm.hasChatOrigin && screen.feed() == null &&
-                TikTokDmWindow(root).inspect(dm, SystemClock.uptimeMillis(), click, activity, debug,
+                TikTokDmWindow(root).inspect(dm, SystemClock.uptimeMillis(), click, activity,
                     behindNavigation = true)
             ) {
                 clearDm()
@@ -124,7 +122,7 @@ class ScrollBlockerService : AccessibilityService() {
         val pkg = root.packageName?.toString() ?: return
         dmPackage = pkg
         val now = SystemClock.uptimeMillis()
-        if (TikTokDmWindow(root).inspect(dm, now, click, activity, debug)) {
+        if (TikTokDmWindow(root).inspect(dm, now, click, activity)) {
             clearDm()
             goBack(root, TargetApp.TIKTOK)
         } else if (!retry && (click || activity != null) && dm.awaitingViewer(now)) {
@@ -145,7 +143,6 @@ class ScrollBlockerService : AccessibilityService() {
         ) return clearDm()
         withActiveRoot(app, pkg) { root ->
             if (!root.refresh() || root.packageName?.toString() != pkg) return@withActiveRoot
-            if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) TikTokDmTrace.add("Q")
             inspectTikTok(root, emptySet(), true, false, null, retry = true)
         }
     }

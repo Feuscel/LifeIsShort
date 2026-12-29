@@ -199,7 +199,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        if (!isChangingConfigurations) TikTokDmTrace.clear()
         reminder.onStop(isChangingConfigurations)
         privacyDialog?.dismiss()
         privacyDialog = null
@@ -320,11 +319,6 @@ class MainActivity : AppCompatActivity() {
         val feeds = ScrollBlockerSettings.tikTokFeeds(this)
         val blockDm = ScrollBlockerSettings.blockTikTokDmVideos(this)
         findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).isChecked = blockDm
-        findViewById<TextView>(R.id.dmDebugStatus).apply {
-            val show = blockDm && TikTokDmTrace.code.isNotEmpty()
-            visibility = if (show) View.VISIBLE else View.GONE
-            if (show) text = getString(R.string.dm_debug_status, TikTokDmTrace.code)
-        }
         for ((feed, control) in tiktokSwitches) control.isChecked = feed in feeds
         findViewById<TextView>(R.id.tiktokSummary).setText(
             when {

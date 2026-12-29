@@ -20,7 +20,7 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 | --- | --- | --- |
 | Instagram Reels | Choose Home, the Reels tab and Direct Messages separately | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) |
 | YouTube Shorts | One independent switch, off by default | [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#youtube-shorts) |
-| TikTok | Redirect For You, Following or Friends to Profile | Profile redirect in development · [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
+| TikTok | Redirect For You, Following or Friends to Profile | Profile and DM controls unreleased · Inbox in [v1.3.0](https://github.com/Feuscel/LifeIsShort/releases/tag/v1.3.0) · [help test](TESTING.md#tiktok) |
 
 **Want to keep shared clips?** Block Home and the Reels tab, then leave Direct Messages off. Select all three to block every detected Reel, including those opened from an unknown source.
 
