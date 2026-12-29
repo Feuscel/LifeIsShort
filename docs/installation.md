@@ -13,11 +13,15 @@ While the service is off, LifeIsShort reminds you each time you open it. Tap **N
 
 Accessibility can read screen content and interact with apps. Only grant it to a copy you trust.
 
-1. Try enabling **LifeIsShort** in Accessibility. If Android shows a restricted setting warning, dismiss it.
-2. On Android 13 or later, open **Setup guide → Open App info** or go to **Settings → Apps → LifeIsShort**. If available, tap **More (⋮) → Allow restricted settings** and follow Android’s instructions.
-3. Return to Accessibility and enable LifeIsShort. The app checks the service again when you return.
+On some phones, the three-dot menu only appears after you open the warning in Accessibility. These steps worked on a Pixel running Android 17.
 
-**No three-dot menu?** Reopen App info after trying the switch. Android controls whether the option appears. If access remains blocked, check the exact warning and consult [Google’s restricted settings guide](https://support.google.com/android/answer/12623953). For a managed device, contact your administrator. Keep Play Protect enabled.
+1. Go to **Settings → Accessibility → LifeIsShort** and try to turn it on.
+2. If Android shows a warning about restricted settings, tap the link in the warning to read how to authorize access.
+3. Go back to **Settings → Apps → LifeIsShort**. If App info was already open, leave it and open it again.
+4. Look for the **three dots (⋮)** in the top-right corner. Open the menu, select **Allow restricted settings** and follow Android’s instructions.
+5. Return to **Settings → Accessibility → LifeIsShort** and turn it on.
+
+**Still no menu?** Android controls whether this option is available. See [Google’s restricted settings guide](https://support.google.com/android/answer/12623953). For a managed device, contact your administrator. Keep Play Protect enabled.
 
 [Preview the reminder and setup guide](images/setup-1.3.0.png)
 
