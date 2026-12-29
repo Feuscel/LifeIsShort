@@ -4,7 +4,7 @@ Thanks for considering a contribution. Issues and pull requests should be writte
 
 ## Pick a first contribution
 
-- **Test a feed.** Follow [one test case](TESTING.md) and report what happened. Include the app version and enabled switches.
+- **Test a feed.** Follow [one test case](docs/testing.md) and report what happened. Include the app version and enabled switches.
 - **Improve setup.** Tell us which step was confusing and what you expected to see.
 - **Add a feed.** Start with a feature request describing how to enter the viewer, where Back should land and which nearby screens should stay open.
 
@@ -72,3 +72,10 @@ Include:
 - Screenshots for visible UI changes, with private or identifying content removed.
 
 Keep commits understandable and update documentation when behavior, permissions, setup, or known limitations change. By submitting a contribution, you agree that it may be distributed under the project's MIT License.
+
+## Project guides
+
+- [Installation help for the published app](docs/installation.md)
+- [Device tests for the development branch](docs/testing.md) and [setup preview](docs/images/setup-guide.png)
+- [Building, signing and verifying releases](docs/releasing.md)
+- [Distribution and Play review](docs/distribution.md)
