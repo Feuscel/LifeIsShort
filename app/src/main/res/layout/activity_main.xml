@@ -195,7 +195,7 @@
                         android:accessibilityLiveRegion="polite"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Blocked feeds open Inbox" />
+                        tools:text="Blocked feeds open Profile" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/forYouSwitch"

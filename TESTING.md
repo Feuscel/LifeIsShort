@@ -49,13 +49,13 @@ Target TikTok 48.3.15. Record the app language, Android version and tab placemen
 Use the regular TikTok app. Lite and browser versions are outside this test.
 
 1. With **TikTok feeds** off, check that all tabs open normally. Enable it and confirm only **For You** is selected initially.
-2. Open For You. Expect TikTok Inbox. Confirm Following and Friends stay open.
-3. Enable each feed individually, then test all combinations. Friends may appear on the upper strip or bottom bar. Each selected feed should open Inbox.
+2. Open For You. Expect TikTok Profile (**Profil** in French). Confirm Following and Friends stay open.
+3. Enable each feed individually, then test all combinations. Friends may appear on the upper strip or bottom bar. Each selected feed should open Profile.
 4. Verify that Inbox, conversations, shared videos, Profile and search remain accessible. Switch apps mid-redirect. No other app should receive a tap.
 5. Check both bulk actions. Disable and re-enable TikTok blocking and restart LIS. Confirm choices persist without changing Reels or Shorts settings.
 6. If a feed stays open, report its tab labels, placement and language without screenshots of private content.
 
-Detection requires visible Home, Inbox and Profile controls, a clickable Inbox and an unambiguous selection. Upper feeds also require For You and Following labels. Missing or unfamiliar navigation can prevent blocking. English, French, Spanish, Portuguese, German and Italian labels are included for testing.
+Detection requires visible Home and clickable Profile controls and an unambiguous selection. If no bottom tab is marked selected, Inbox must also be recognizable. Upper feeds also require For You and Following labels. Missing or unfamiliar navigation can prevent blocking. English, French, Spanish, Portuguese, German and Italian labels are included for testing.
 
 ## YouTube Shorts
 

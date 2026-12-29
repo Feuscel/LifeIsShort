@@ -4,12 +4,12 @@ LifeIsShort vous aide à limiter les vidéos courtes tout en gardant les fonctio
 
 • Reels Instagram — Choisissez séparément le fil d’accueil, l’onglet Reels et les messages privés. Laissez les messages privés décochés pour regarder les vidéos partagées par vos proches.
 • Shorts YouTube — Quittez automatiquement le lecteur de Shorts. Les vidéos classiques et les abonnements restent accessibles.
-• TikTok — Choisissez Pour toi, Abonnements ou Amis. Quand vous ouvrez un fil sélectionné, LifeIsShort vous redirige vers votre boîte de réception.
+• TikTok — Choisissez Pour toi, Abonnements ou Amis. Quand vous ouvrez un fil sélectionné, LifeIsShort vous redirige vers votre profil.
 
 Vous pouvez suspendre le blocage pour chaque appli. Les miniatures peuvent rester visibles. Une mise à jour des applis peut modifier la détection.
 
 Fonctionnement de l’accessibilité
 
-LifeIsShort utilise l’API AccessibilityService d’Android pour détecter les fils sélectionnés. Avec votre consentement, le service identifie l’appli active et analyse les commandes visibles, leurs identifiants et les libellés de navigation TikTok dans les applis compatibles que vous activez. Il peut revenir en arrière, ouvrir l’accueil Instagram ou la boîte de réception TikTok.
+LifeIsShort utilise l’API AccessibilityService d’Android pour détecter les fils sélectionnés. Avec votre consentement, le service identifie l’appli active et analyse les commandes visibles, leurs identifiants et les libellés de navigation TikTok dans les applis compatibles que vous activez. Il peut revenir en arrière, ouvrir l’accueil Instagram ou votre profil TikTok.
 
 Le contenu de l’écran est traité sur votre appareil, sans être enregistré ni partagé. À tout moment, retirez votre consentement dans la politique de confidentialité ou désactivez LifeIsShort dans les paramètres d’accessibilité Android.

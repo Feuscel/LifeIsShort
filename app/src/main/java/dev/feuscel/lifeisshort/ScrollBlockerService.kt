@@ -81,15 +81,15 @@ class ScrollBlockerService : AccessibilityService() {
     }
 
     private fun handleTikTok(root: AccessibilityNodeInfo, blocked: Set<TikTokFeed>) {
-        TikTokWindow(root).inspect { screen, inbox ->
-            if (!tikTok.shouldOpenInbox(screen, blocked, SystemClock.uptimeMillis())) return@inspect
+        TikTokWindow(root).inspect { screen, profile ->
+            if (!tikTok.shouldOpenProfile(screen, blocked, SystemClock.uptimeMillis())) return@inspect
             val active = rootInActiveWindow ?: return@inspect
             try {
                 if (active.windowId == root.windowId && active.packageName?.toString() == root.packageName?.toString() &&
-                    inbox.refresh() && inbox.isVisibleToUser && inbox.isClickable &&
-                    inbox.isEnabled && !inbox.isSelected && inbox.windowId == active.windowId
+                    profile.refresh() && profile.isVisibleToUser && profile.isClickable &&
+                    profile.isEnabled && !profile.isSelected && profile.windowId == active.windowId
                 ) {
-                    inbox.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    profile.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 }
             } finally {
                 active.recycle()

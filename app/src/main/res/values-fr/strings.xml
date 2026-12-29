@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name">LifeIsShort</string>
     <string name="accessibility_service_name">LifeIsShort</string>
-    <string name="accessibility_service_description">Pour les applis activées, LifeIsShort analyse la structure de l’écran, les identifiants des éléments et les libellés de navigation TikTok. L’appli peut revenir en arrière, ouvrir l’accueil Instagram ou la boîte de réception TikTok. Elle n’enregistre pas le contenu de l’écran et n’envoie aucune donnée.</string>
+    <string name="accessibility_service_description">Pour les applis activées, LifeIsShort analyse la structure de l’écran, les identifiants des éléments et les libellés de navigation TikTok. L’appli peut revenir en arrière, ouvrir l’accueil Instagram ou votre profil TikTok. Elle n’enregistre pas le contenu de l’écran et n’envoie aucune donnée.</string>
     <string name="accessibility_reminder_title">Blocage désactivé</string>
-    <string name="accessibility_reminder_message">L’accessibilité permet à LifeIsShort de lire votre écran et d’interagir avec les applis. LifeIsShort identifie l’appli active. Dans les applis que vous choisissez, le service analyse les commandes visibles, leurs identifiants et les libellés des onglets TikTok pour repérer les fils sélectionnés.\n\nIl peut revenir en arrière, ouvrir l’accueil Instagram ou la boîte de réception TikTok. Le contenu de l’écran reste sur votre appareil. Il n’est ni enregistré ni partagé.\n\nVous pouvez retirer votre consentement dans « Politique de confidentialité » ou désactiver LifeIsShort dans les paramètres d’accessibilité Android.</string>
+    <string name="accessibility_reminder_message">L’accessibilité permet à LifeIsShort de lire votre écran et d’interagir avec les applis. LifeIsShort identifie l’appli active. Dans les applis que vous choisissez, le service analyse les commandes visibles, leurs identifiants et les libellés des onglets TikTok pour repérer les fils sélectionnés.\n\nIl peut revenir en arrière, ouvrir l’accueil Instagram ou votre profil TikTok. Le contenu de l’écran reste sur votre appareil. Il n’est ni enregistré ni partagé.\n\nVous pouvez retirer votre consentement dans « Politique de confidentialité » ou désactiver LifeIsShort dans les paramètres d’accessibilité Android.</string>
     <string name="not_now">Plus tard</string>
     <string name="service_on">Service d’accessibilité activé</string>
     <string name="service_off">Accessibilité désactivée. Blocage en pause.</string>
@@ -25,8 +25,8 @@
     <string name="for_you">Pour toi</string>
     <string name="following">Abonnements</string>
     <string name="friends">Amis</string>
-    <string name="tiktok_summary">Les fils bloqués ouvrent votre boîte de réception TikTok.</string>
-    <string name="tiktok_none">Choisissez un fil à rediriger vers la boîte de réception.</string>
+    <string name="tiktok_summary">Les fils bloqués ouvrent votre profil TikTok.</string>
+    <string name="tiktok_none">Choisissez un fil à rediriger vers votre profil.</string>
     <string name="block_tiktok_feed">Bloquer le fil TikTok « %1$s »</string>
     <string name="block_all_tiktok">Bloquer tous les fils</string>
     <string name="unblock_all_tiktok">Débloquer tous les fils</string>

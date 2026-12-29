@@ -8,11 +8,11 @@ internal enum class TikTokFeed(val key: String) {
 
 internal enum class TikTokTab(vararg labels: String) {
     HOME("home", "accueil", "inicio", "início", "startseite"),
-    INBOX("inbox", "boîte de réception", "boite de reception", "bandeja de entrada",
+    INBOX("inbox", "boîte de réception", "boite de reception", "messages", "bandeja de entrada",
         "caixa de entrada", "posteingang", "posta in arrivo"),
     PROFILE("profile", "profil", "perfil", "profilo"),
     FOR_YOU("for you", "pour toi", "para ti", "para você", "für dich", "per te"),
-    FOLLOWING("following", "suivis", "abonnements", "siguiendo", "seguindo", "folge ich", "seguiti"),
+    FOLLOWING("following", "suivis", "suivi", "abonnements", "siguiendo", "seguindo", "folge ich", "seguiti"),
     FRIENDS("friends", "amis", "amigos", "freunde", "amici");
 
     private val names = labels.toSet()
@@ -21,7 +21,7 @@ internal enum class TikTokTab(vararg labels: String) {
         private val byName = entries.flatMap { tab -> tab.names.map { it to tab } }.toMap()
 
         private val selectionMarkers = setOf(
-            "selected", "sélectionné", "sélectionnée", "seleccionado", "seleccionada",
+            "selected", "onglet sélectionné", "sélectionné", "sélectionnée", "seleccionado", "seleccionada",
             "selecionado", "selecionada", "ausgewählt", "selezionato", "selezionata"
         )
 
@@ -34,9 +34,9 @@ internal enum class TikTokTab(vararg labels: String) {
             // Accessibility descriptions can add a tab position or unread count after a comma.
             if (label == null || label.length !in 3..96) return null
             val value = label.toString().lowercase(Locale.ROOT)
-            val first = value.substringBefore(',').trim()
+            val first = value.substringBefore(',').trim().removePrefix("onglet ")
             return if (first in selectionMarkers) {
-                byName[value.substringAfter(',').substringBefore(',').trim()]
+                byName[value.substringAfter(',').substringBefore(',').trim().removePrefix("onglet ")]
             } else byName[first]
         }
     }
@@ -45,7 +45,7 @@ internal enum class TikTokTab(vararg labels: String) {
 /** Only navigation flags survive the scan. No node text is retained. */
 internal class TikTokScreen {
     private companion object {
-        val requiredTabs = setOf(TikTokTab.INBOX, TikTokTab.HOME, TikTokTab.PROFILE)
+        val requiredTabs = setOf(TikTokTab.HOME, TikTokTab.PROFILE)
     }
 
     private val bottom = mutableSetOf<TikTokTab>()
@@ -63,7 +63,10 @@ internal class TikTokScreen {
         }
     }
 
-    fun hasNavigation() = bottom.containsAll(requiredTabs)
+    // An unread badge can obscure the Inbox label. Without a selected bottom
+    // tab, still require the full bar before trusting the upper feed strip.
+    fun hasNavigation() = bottom.containsAll(requiredTabs) &&
+        (TikTokTab.INBOX in bottom || activeBottom.size == 1)
 
     fun needsFeedTabs() = activeBottom.isEmpty() || activeBottom == setOf(TikTokTab.HOME)
 
@@ -85,7 +88,7 @@ internal class TikTokScreen {
 internal class TikTokNavigation {
     private var lastAttempt: Long? = null
 
-    fun shouldOpenInbox(screen: TikTokScreen, blocked: Set<TikTokFeed>, now: Long): Boolean {
+    fun shouldOpenProfile(screen: TikTokScreen, blocked: Set<TikTokFeed>, now: Long): Boolean {
         val feed = screen.feed()
         if (feed == null || feed !in blocked) {
             reset()
