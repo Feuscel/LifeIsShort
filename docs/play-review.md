@@ -18,7 +18,7 @@ See [F-Droid and internal Play preparation](distribution.md) for signing and ver
 
 [English listing and graphics](../fastlane/metadata/android/en-US/) · [French listing and graphics](../fastlane/metadata/android/fr-FR/) · [Hosted privacy policy](https://lis.feuscel.dev/privacy/) · [Launch checklist](https://github.com/Feuscel/LifeIsShort/issues/42)
 
-Each locale’s four 1080 × 1920 phone images show feed settings, TikTok controls, consent and withdrawal. They use Android 14 Robolectric renders of LIS for the 1.4.0 candidate, with simulated service state and dialog dimming. Compare them with the signed candidate before upload. The 512 × 512 icon and 1024 × 500 feature graphic use the repository logo.
+Each locale’s four 1080 × 1920 phone images show feed settings, TikTok controls, consent and the setup guide. These are [Android 17 emulator captures](https://github.com/Feuscel/LifeIsShort/actions/runs/52552953598) of 1.4.0-internal.2 using a debug build with sample feed preferences. The service was enabled on the disposable emulator for the settings screens. Compare them with the signed candidate before upload. The 512 × 512 icon and 1024 × 500 feature graphic use the repository logo.
 
 GitHub Pages serves the landing page from `index.html` and the policy from `privacy/index.html` on the `gh-pages` branch. Keep internal links relative so both the project URL and a custom domain work. When the bundled policy changes, update the page and verify each paragraph against the app after deployment. Use the hosted URL in Play Console.
 
@@ -30,10 +30,10 @@ Record a continuous demo with test accounts. Start with **Not now**, show that f
 
 ## Outstanding owner checks
 
-- Confirm **Feuscel** matches the listing and **contact@feuscel.dev** receives privacy requests. Complete Google identity verification separately. Enter the hosted policy URL in Play Console.
+- Confirm **Feuscel** matches the listing and **contact@feuscel.dev** receives privacy requests. Check any outstanding account and device verification prompts. Enter the hosted policy URL in Play Console.
 - Review [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) for the final bundle and dependencies. Current release code has no account, ads, analytics or app-operated server. On-device processing alone does not establish off-device collection. Recheck backups and any SDK changes before answering.
 - Complete target audience, ads, content rating, app access and testing requirements. Review and upload the listing assets. Verify TalkBack, large text, upgrade and revocation on a physical device.
-- Follow [Play App Signing](https://developer.android.com/studio/publish/app-signing) guidance before enrollment. Plan for the same app signing certificate as existing GitHub installations and a separate upload key. Keep secrets outside Git. Build a signed bundle with the intended version using `./gradlew bundleRelease`. Verify the Play-delivered APK certificate against the GitHub release before rollout.
+- Use a Google-generated Play app signing key and a [dedicated upload key](play-signing.md). Verify the delivered APK against Play’s app signing certificate. Use a clean device profile when switching from GitHub builds.
 
 ## Installation blocks
 

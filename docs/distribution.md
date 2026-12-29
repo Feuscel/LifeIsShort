@@ -6,13 +6,13 @@ Neither channel is live. Keep Play Protect enabled. Stop if it blocks installati
 
 The existing GitHub app signing certificate has SHA-256 fingerprint
 `163bf9e2d1c0a0e3ded33ea47e6782f99374fdcc3073d4b615cfb8470107b614`.
-Keep the package `dev.feuscel.lifeisshort` and that app signing identity across stores for in-place upgrades. Never commit or attach a keystore.
+Keep the package `dev.feuscel.lifeisshort`. For the first Play release, choose a Google-generated app signing key and a dedicated local upload key. Keep the existing GitHub signer for GitHub releases. Different app signing certificates prevent in-place updates between channels. Switching channels requires a clean install, which can remove saved settings. Never commit a keystore or put one in an issue.
 
 | Build | Code | Purpose |
 | --- | ---: | --- |
 | 1.3.0 | 7 | Last public GitHub APK |
 | 1.4.0-rc.1 | 8 | Private review only. Never upload this bundle. |
-| 1.4.0-internal.1 | 8 | Separate unsigned input for the first internal track, only if Play has never used 8 |
+| 1.4.0-internal.2 | 8 | First Play test candidate. Supersedes internal.1, which was never uploaded. Use only if Play has never used 8. |
 | 1.4.0 | 9 if release run 8 | Stable candidate after testing and approval |
 
 GitHub release codes now equal the release workflow run number plus one. Before any new test upload, check every track and reserve a higher stable code if necessary. F-Droid reads the actual GitHub APK code through the recipe generator. Keep a single version code per stable release across stores. An installed code-8 review build cannot demonstrate a 7-to-8 upgrade.
@@ -40,16 +40,17 @@ fdroid build --test dev.feuscel.lifeisshort
 
 ## Google Play internal test
 
-1. Finish identity and phone verification. Review [public profile fields](https://support.google.com/googleplay/android-developer/answer/13628312) before distribution. A personal account can expose your legal name even with an alias. Confirm ownership of the package and check prior version codes in App Bundle Explorer.
-2. Review [Play App Signing](https://developer.android.com/studio/publish/app-signing) before enrollment. To support existing installations, use the existing app signing key via Google's approved enrollment process. Confirm the app signing certificate above. Register a separate upload key and verify its fingerprint independently. Stop on mismatch. The upload key signs the AAB and Google signs delivered APKs.
+1. In [Play Console](https://play.google.com/console/), select **Create app**, English (United States), **LifeIsShort**, **App**, **Free**. Review the declarations and [public profile fields](https://support.google.com/googleplay/android-developer/answer/13628312). A personal account can expose your legal name even with an alias. Confirm there is no prior upload for the package. Check any remaining phone and device verification prompts.
+2. In **Testing → Internal testing**, start a draft release. Review [Play App Signing](https://developer.android.com/studio/publish/app-signing) and choose a Google-generated app signing key. Keep the app signing and upload certificate fingerprints separately. The upload key signs the AAB and Google signs delivered APKs.
 3. Build from the reviewed commit with all RELEASE_* signing variables unset. Point BUNDLETOOL_JAR at the official [bundletool](https://github.com/google/bundletool/releases) JAR.
 
 ```bash
-export APP_VERSION_NAME=1.4.0-internal.1 APP_VERSION_CODE=8
+export APP_VERSION_NAME=1.4.0-internal.2 APP_VERSION_CODE=8
 ./gradlew bundleRelease
 bash scripts/check-internal-bundle.sh app/build/outputs/bundle/release/app-release.aab
 ```
 
-4. After authorization, sign a copy using the registered upload key in a secure environment. Verify with `jarsigner -verify FILE.aab` and compare `keytool -printcert -jarfile FILE.aab` with the upload certificate. Keep the unsigned file and the review-only bundle out of Play Console.
-5. In **Testing → Internal testing**, create a private tester list, add the Google account used on the Pixel, and prepare a draft release. Use the [declaration draft](play-declarations.md) and review all required forms. Check the [internal track instructions](https://support.google.com/googleplay/android-developer/answer/9845334). Share the opt-in link privately only after approval to roll out internally. Internal testing alone does not satisfy any mandatory closed testing requirement.
-6. Verify the Play-delivered APK signer and upgrade from the official v1.3.0 installation. Use a separate device or profile for clean install. Follow [device checks](testing.md) and record actual feed behavior, withdrawal and battery results. Never include private messages or tester emails in issues.
+4. On a trusted computer, use the [local upload signing instructions](play-signing.md). Sign only the verified input. Keep the unsigned file, the old review-only bundle and the GitHub signing key out of Play Console.
+5. Upload only the signed AAB to the internal draft. Check package, code, version and upload certificate. Review the [declaration draft](play-declarations.md) and complete the forms Play requests. Add test accounts privately. Review before rollout and share the [opt-in link](https://support.google.com/googleplay/android-developer/answer/9845334) only with authorized testers.
+6. On a clean device or separate profile, install from Play and check the delivered APK certificate against the Play app signing certificate. Test future upgrades from an earlier Play build. Follow the [device checks](testing.md). Keep private messages and tester addresses out of issues.
+7. For a [new personal developer account](https://support.google.com/googleplay/android-developer/answer/14151465), run a closed test with at least 12 testers continuously opted in for at least 14 days. Collect real feedback and apply for production access afterward. Internal testing alone does not count. Testers moving from internal to closed testing should leave the internal test before joining the closed one.
