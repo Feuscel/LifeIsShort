@@ -30,7 +30,7 @@ If Play Protect blocks installation, keep protection enabled. If the app is alre
 
 ## Why does it need Accessibility?
 
-Android gives accessibility services broad access to what’s on your screen. LifeIsShort checks the layout of supported apps and TikTok’s tab names to recognize the feeds you choose. It can go back or tap a tab for you.
+Android gives accessibility services broad access to what’s on your screen. LifeIsShort checks the layout and tab names of supported apps to recognize the feeds you choose. It can go back or tap a tab for you.
 
 These checks happen on your phone. LifeIsShort has no internet permission and uses no analytics. Android may back up your settings. To stop access, turn off LifeIsShort in Android’s Accessibility settings.
 
@@ -38,4 +38,4 @@ These checks happen on your phone. LifeIsShort has no internet permission and us
 
 App updates can change how a feed opens. If LifeIsShort misses one, [report a problem](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml). Include your app versions and leave out private conversations.
 
-[Suggest an app](https://github.com/Feuscel/LifeIsShort/issues/new?template=feature_request.yml) · [Test a feed](docs/testing.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT license](LICENSE)
+[Suggest an app or feature](https://github.com/Feuscel/LifeIsShort/issues/new?template=feature_request.yml) · [Test a feed](docs/testing.md) · [Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT license](LICENSE)
