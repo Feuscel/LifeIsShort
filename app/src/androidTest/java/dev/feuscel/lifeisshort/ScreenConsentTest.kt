@@ -113,10 +113,12 @@ class ScreenConsentTest {
                 }
                 try {
                     withdraw.perform(click())
-                    InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                    assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
+                    // A ScrollView can defer a tap beyond an idle main queue.
+                    // Wait for dismissal after the single tap before sampling consent.
                     scenario.onActivity { if (it.hasWindowFocus()) focused.countDown() }
-                    assertTrue("Settings must regain focus", focused.await(10, TimeUnit.SECONDS))
+                    val dismissed = focused.await(10, TimeUnit.SECONDS)
+                    assertFalse("Withdrawal must revoke screen access", ScreenConsent.granted(context))
+                    assertTrue("Settings must regain focus", dismissed)
                     settingsButton(R.id.privacyButton).check(matches(isDisplayed()))
                 } finally {
                     scenario.onActivity {
