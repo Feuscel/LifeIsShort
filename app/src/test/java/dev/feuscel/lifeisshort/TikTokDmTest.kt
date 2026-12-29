@@ -62,6 +62,67 @@ class TikTokDmTest {
         assertFalse(viewer(500))
     }
 
+    @Test fun delayedPagerWithActionsAfterChatTapReturnsOnlyOnce() {
+        chat(true)
+        assertTrue(dm.awaitingViewer(400))
+        assertFalse(dm.shouldReturn(400, false, false, null, false, false, fullScreenPager = true))
+        assertTrue(dm.shouldReturn(1050, false, false, null, false, true, fullScreenPager = true))
+        assertFalse(dm.awaitingViewer(1100))
+        assertFalse(dm.shouldReturn(1150, false, false, null, false, true, fullScreenPager = true))
+    }
+
+    @Test fun ordinaryListAndStaleOrUnrelatedTapsCannotDismissTheViewer() {
+        chat()
+        assertFalse(dm.awaitingViewer(200))
+        assertFalse(dm.shouldReturn(250, false, false, null, false, true, fullScreenPager = true))
+        dm.reset()
+        chat(true)
+        assertFalse(dm.shouldReturn(350, true, false, null, false, false))
+        assertFalse(dm.awaitingViewer(3000))
+        assertFalse(dm.shouldReturn(3000, false, false, null, false, true, fullScreenPager = true))
+    }
+
+    @Test fun navigationCancelsRechecks() {
+        chat(true)
+        dm.reset()
+        assertFalse(dm.awaitingViewer(400))
+        assertFalse(dm.shouldReturn(400, false, false, null, false, true, fullScreenPager = true))
+    }
+
+    @Test fun replyLayoutAfterConversationNeedsNoExposedPlayer() {
+        fun overlay(now: Long) =
+            dm.shouldReturn(now, false, false, null, false, false, sharedViewer = true)
+        assertFalse(overlay(10))
+        chat(true)
+        assertTrue(overlay(400))
+        assertFalse(overlay(700))
+        chat()
+        assertTrue(overlay(800))
+    }
+
+    @Test fun sharedViewerRequiresThreeIndependentRegionsAtDifferentScales() {
+        for (scale in listOf(1, 2, 3)) {
+            val layout = TikTokDmLayout(575 * scale, 1280 * scale)
+            fun control(x: Int, y: Int, width: Int = 40) =
+                layout.observe(x * scale, y * scale, width * scale, 44 * scale)
+            control(28, 130)
+            control(535, 130)
+            control(173, 1220, 310)
+            control(365, 1220)
+            control(370, 1222)
+            assertFalse(layout.replyBar)
+            control(430, 1220)
+            assertTrue(layout.replyBar)
+            assertFalse(layout.sharedViewer)
+            control(535, 820)
+            control(537, 822)
+            control(535, 902)
+            assertFalse(layout.sharedViewer)
+            control(535, 980)
+            assertTrue(layout.sharedViewer)
+        }
+    }
+
     @Test fun resetCancelsPendingBack() {
         chat(true)
         dm.reset()

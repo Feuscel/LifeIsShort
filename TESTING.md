@@ -62,9 +62,9 @@ Use the regular TikTok app. Lite and browser versions are outside this test.
 3. Try typing, opening a profile, a photo, and a regular feed video. Check for unwanted Back actions. Switch apps while a video opens. Disable the rule and confirm shared clips remain open.
 4. Record the TikTok version and which steps failed. Keep messages, names and media private.
 
-The DM rule looks for a chat activity or a conversation list with a bottom editor, then a short transition to a video viewer. A reply field can remain visible. Player, playback control, detail activity and action buttons provide viewer evidence. Different layouts may be missed or misidentified.
+The DM rule looks for a chat activity or a conversation list with a bottom editor, then a short transition to a video viewer. A reply field can remain visible. Player, playback control, detail activity and action buttons provide viewer evidence. When TikTok hides the player, LIS can also recognize a chat transition into a viewer with a top navigation pair, a vertical action column and a reply field beside quick reactions. It rechecks at 300 and 950 ms after a candidate tap. Try opening the keyboard, typing, opening a profile, and switching apps during loading. None should send Back. Different layouts may be missed or misidentified.
 
-For debug builds only, leave LIS, open a chat, tap a shared video and return directly to LIS. Report the **DM test** code below the bulk button. It combines flags seen during the test, without recording screen content. N = navigation, S = scan, E = editor, L = list, C = chat layout, T = tap, A = activity, V = player, P = playback control, R = action buttons, B = Back requested, X = scan limit. The code clears when you leave LIS again.
+For debug builds only, leave LIS, open a chat, tap a shared video and return directly to LIS. Report the **DM test** code below the bulk button. It shows the last eight distinct scans in order, without recording screen content. Q = delayed check, H = header, F = reply and reactions, D = right-side column, G = pager, 1–3 = detected button rows. N = navigation, S = scan, E = editor, L = list, C = chat layout, T = tap, A = activity, V = player, P = playback control, R = action buttons, B = Back requested, X = scan limit. The code clears when you leave LIS again.
 
 ### Feed detection
 

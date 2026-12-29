@@ -12,6 +12,13 @@ internal class TikTokDm {
     private var openingAt: Long? = null
     private var detail = false
 
+    val hasChatOrigin get() = inChat || leftAt != null
+
+    fun awaitingViewer(now: Long): Boolean {
+        val opened = openingAt ?: return false
+        return now - opened in 0L..2500L && (inChat || leftAt != null)
+    }
+
     fun reset() {
         inChat = false
         leftAt = null
@@ -21,15 +28,16 @@ internal class TikTokDm {
 
     fun shouldReturn(
         now: Long, chat: Boolean, click: Boolean, activity: String?,
-        video: Boolean, actionRail: Boolean, playbackControl: Boolean = false
+        video: Boolean, actionRail: Boolean, playbackControl: Boolean = false,
+        fullScreenPager: Boolean = false, sharedViewer: Boolean = false
     ): Boolean {
         val detailOpened = activity in videoActivities
         val chatOpened = activity in chatActivities
-        if (activity != null && !detailOpened && !chatOpened) {
+        if (activity != null && !detailOpened && !chatOpened && !sharedViewer) {
             reset()
             if (!chat) return false
         }
-        if (chatOpened || (chat && !detailOpened)) {
+        if (!sharedViewer && (chatOpened || (chat && !detailOpened))) {
             if (chatOpened || !inChat) openingAt = null
             inChat = true
             leftAt = null
@@ -48,12 +56,18 @@ internal class TikTokDm {
             reset()
             return false
         }
+        // Some viewers expose only a reply/reaction bar, header and action column.
+        // This complete layout after a chat is sufficient even if Android coalesces the tap.
+        if (sharedViewer) {
+            reset()
+            return true
+        }
         // Click delivery can lag behind the screen transition.
         if (click || detailOpened) openingAt = now
         if (detailOpened) detail = true
         val opened = openingAt ?: return false
         // A DM viewer may expose a reply box and a seek bar but hide the video surface.
-        val viewer = (actionRail && (video || detail || playbackControl)) ||
+        val viewer = (actionRail && (video || detail || playbackControl || fullScreenPager)) ||
             (detail && (video || playbackControl))
         if (now - opened !in 0L..2500L || !viewer) return false
         reset()
