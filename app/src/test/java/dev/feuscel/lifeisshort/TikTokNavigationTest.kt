@@ -23,7 +23,7 @@ class TikTokNavigationTest {
                 TikTokTab.FOLLOWING to TikTokFeed.FOLLOWING,
                 TikTokTab.FRIENDS to TikTokFeed.FRIENDS
             )) {
-                assertEquals(feed in blocked, TikTokNavigation().shouldOpenInbox(screen(tab), blocked, 0))
+                assertEquals(feed in blocked, TikTokNavigation().shouldOpenProfile(screen(tab), blocked, 0))
             }
         }
     }
@@ -71,14 +71,34 @@ class TikTokNavigationTest {
     }
 
     @Test
+    fun frenchHomeWithUnreadBadgeCanRedirectToProfile() {
+        val screen = TikTokScreen()
+        fun add(label: String, bottom: Boolean) {
+            val tab = requireNotNull(TikTokTab.match(label))
+            screen.observe(tab, bottom, TikTokTab.isSelectedLabel(label))
+        }
+        add("Onglet Profil, 5 sur 5", true)
+        add("Accueil", true)
+        add("Suivi", false)
+        add("Pour toi, onglet sélectionné", false)
+        assertNull(screen.feed())
+        add("Accueil, sélectionné", true)
+        assertEquals(TikTokFeed.FOR_YOU, screen.feed())
+        add("Profil, sélectionné", true)
+        assertNull(screen.feed())
+        assertNull(TikTokTab.match("Voir le profil"))
+        assertFalse(TikTokTab.isSelectedLabel("Amis, non sélectionné"))
+    }
+
+    @Test
     fun repeatedEventsAreThrottledUntilLeavingTheFeed() {
         val nav = TikTokNavigation()
         val blocked = setOf(TikTokFeed.FOR_YOU)
         val feed = screen(TikTokTab.FOR_YOU)
-        assertTrue(nav.shouldOpenInbox(feed, blocked, 0))
-        assertFalse(nav.shouldOpenInbox(feed, blocked, 250))
-        assertTrue(nav.shouldOpenInbox(feed, blocked, 1000))
-        assertFalse(nav.shouldOpenInbox(screen(null, TikTokTab.INBOX), blocked, 1010))
-        assertTrue(nav.shouldOpenInbox(feed, blocked, 1050))
+        assertTrue(nav.shouldOpenProfile(feed, blocked, 0))
+        assertFalse(nav.shouldOpenProfile(feed, blocked, 250))
+        assertTrue(nav.shouldOpenProfile(feed, blocked, 1000))
+        assertFalse(nav.shouldOpenProfile(screen(null, TikTokTab.INBOX), blocked, 1010))
+        assertTrue(nav.shouldOpenProfile(feed, blocked, 1050))
     }
 }

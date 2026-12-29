@@ -4,12 +4,12 @@ LifeIsShort helps you stop scrolling through short videos while keeping the part
 
 • Instagram Reels — Choose Home, the Reels tab and Direct Messages separately. Leave Direct Messages off to keep watching clips shared in chats.
 • YouTube Shorts — Leave the Shorts viewer automatically and keep watching regular videos.
-• TikTok — Pick For You, Following or Friends. Opening a selected feed takes you to Inbox.
+• TikTok — Pick For You, Following or Friends. Opening a selected feed takes you to Profile. You can also block videos opened from TikTok messages to return to the conversation.
 
 You can pause blocking for each app. Thumbnails can still appear, and changes to other apps can affect detection.
 
 How accessibility works
 
-LifeIsShort uses Android’s AccessibilityService API to recognize selected feeds and navigate away. With your consent, it checks the active app and examines visible controls, view IDs and TikTok navigation labels in supported apps you enable. It can go back, tap Instagram Home or open TikTok Inbox.
+LifeIsShort uses Android’s AccessibilityService API to recognize selected feeds and navigate away. With your consent, it checks the active app and examines visible controls, view IDs and TikTok navigation labels in supported apps you enable. It can go back, tap Instagram Home or open TikTok Profile.
 
 Screen content is processed locally and never saved or shared. Withdraw consent under Privacy policy or turn off LifeIsShort in Android Accessibility at any time.

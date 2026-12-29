@@ -49,13 +49,24 @@ Target TikTok 48.3.15. Record the app language, Android version and tab placemen
 Use the regular TikTok app. Lite and browser versions are outside this test.
 
 1. With **TikTok feeds** off, check that all tabs open normally. Enable it and confirm only **For You** is selected initially.
-2. Open For You. Expect TikTok Inbox. Confirm Following and Friends stay open.
-3. Enable each feed individually, then test all combinations. Friends may appear on the upper strip or bottom bar. Each selected feed should open Inbox.
-4. Verify that Inbox, conversations, shared videos, Profile and search remain accessible. Switch apps mid-redirect. No other app should receive a tap.
+2. Open For You. Expect TikTok Profile (**Profil** in French). Confirm Following and Friends stay open.
+3. Enable each feed individually, then test all combinations. Friends may appear on the upper strip or bottom bar. Each selected feed should open Profile.
+4. With **Block videos opened in DMs** off, verify that Inbox, conversations, shared videos, Profile and search remain accessible. Switch apps mid-redirect. No other app should receive a tap.
 5. Check both bulk actions. Disable and re-enable TikTok blocking and restart LIS. Confirm choices persist without changing Reels or Shorts settings.
 6. If a feed stays open, report its tab labels, placement and language without screenshots of private content.
 
-Detection requires visible Home, Inbox and Profile controls, a clickable Inbox and an unambiguous selection. Upper feeds also require For You and Following labels. Missing or unfamiliar navigation can prevent blocking. English, French, Spanish, Portuguese, German and Italian labels are included for testing.
+### TikTok direct messages
+
+1. Check that the DM switch starts off above the bulk button. With only three feeds selected, tap **Block all four** and verify all four switches turn on. Tap **Unblock all four** and verify they all turn off. Enable the rule with all three feeds off. Restart LIS to verify persistence.
+2. Open a shared video from a conversation. Expect one Back action to the same conversation, including after reading for a minute. Repeat with all feeds on. The DM rule should never open Profile.
+3. Try typing, opening a profile, a photo, and a regular feed video. Check for unwanted Back actions. Switch apps while a video opens. Disable the rule and confirm shared clips remain open.
+4. Record the TikTok version and which steps failed. Keep messages, names and media private.
+
+The DM rule looks for a chat activity or a conversation list with a bottom editor, then a short transition to a video viewer. A reply field can remain visible. Player, playback control, detail activity and action buttons provide viewer evidence. When TikTok hides the player, LIS can also recognize a chat transition into a viewer with a top navigation pair, a vertical action column and a reply field beside quick reactions. It rechecks at 300 and 950 ms after a candidate tap. Try opening the keyboard, typing, opening a profile, and switching apps during loading. None should send Back. Different layouts may be missed or misidentified.
+
+### Feed detection
+
+Detection requires visible Home and clickable Profile controls and an unambiguous selection. If no bottom tab is marked selected, Inbox must also be recognizable. Upper feeds also require For You and Following labels. Missing or unfamiliar navigation can prevent blocking. English, French, Spanish, Portuguese, German and Italian labels are included for testing.
 
 ## YouTube Shorts
 
