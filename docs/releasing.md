@@ -29,3 +29,14 @@ python3 scripts/test-kit.py app/build/outputs/apk/debug/app-debug.apk build/test
 
 - [ ] Run `sha256sum -c *.sha256` inside the generated folder. Check the installed version, HTML title, report, both policy languages and any additional test instructions against that exact APK. Never reuse a previous checklist for a different build.
 - [ ] For a stable release, use the tag workflow above. It checks the newest stable tag, version, APK filename, embedded source revision, policies, signature and checksum. Compare the release notes, README, website and store changelogs against the shipped features. Label differences between public and test builds explicitly.
+
+## Release permissions
+
+Check [repository protections](repository-security.md) first. The workflow
+requires the tagged commit to equal the tip of main at checkout. Keep main
+stable until that check finishes. Only the signing step receives key material.
+A separate publish job downloads the verified APK and checksum, rechecks
+the checksum and uses write access without checking out project code.
+If the temporary artifact expires after one day, rerun all jobs for the
+same workflow run after confirming that main still matches and the release
+was not already published. Never move an existing tag.

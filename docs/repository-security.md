@@ -1,0 +1,29 @@
+# GitHub security setup
+
+Only an administrator can apply these settings. Files in .github/rules describe
+the intended rules and do not activate them on their own.
+
+1. Open [Rulesets](https://github.com/Feuscel/LifeIsShort/settings/rules).
+   Inspect existing rules before adding any. Use **New ruleset → Import a ruleset**
+   for [main](../.github/rules/main.json) and [release tags](../.github/rules/releases.json).
+   Confirm both are active. Main requires a current PR, resolved conversations and
+   the three always-on GitHub Actions checks. A solo maintainer can merge after CI.
+   Existing version tags cannot be moved or deleted.
+2. Restrict creation of version tags to trusted release maintainers in a separate
+   tag ruleset for `v*`. Use a creation restriction and grant bypass only to
+   the release maintainer role. Keep update and deletion rules separate.
+3. In [Advanced Security](https://github.com/Feuscel/LifeIsShort/settings/security_analysis),
+   enable private vulnerability reporting, the dependency graph, Dependabot alerts,
+   security updates, secret scanning and push protection. Verify the private report
+   button on the Security tab. CodeQL uses the checked-in advanced workflow.
+4. Review Actions permissions, users with write access and signing secret access.
+   Repository secrets are available to trusted workflows on other branches.
+   For stronger isolation, migrate the four existing secrets to a protected
+   release environment limited to version tags and update the signing job to
+   reference it in the same maintenance window. Keep a verified offline backup.
+   Never print secrets, put them in issues or replace the existing release key.
+5. On the next normal PR, verify that required checks appear and block merging
+   until green. Check the ruleset insights for tags without pushing a test tag.
+
+Review access after each maintainer change. Use [the release checklist](releasing.md)
+for legitimate releases only.

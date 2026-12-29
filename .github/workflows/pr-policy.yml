@@ -17,6 +17,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_CREATED_AT: ${{ github.event.pull_request.created_at }}
@@ -29,6 +30,10 @@ jobs:
           fi
 
           issue_number="$(printf '%s' "$PR_BODY" | grep -Eio '(closes|fixes|resolves|refs)[[:space:]]+#([0-9]+)' | grep -Eo '[0-9]+' | head -n 1 || true)"
+          # Dependabot generates its body. Validate the existing maintenance issue.
+          if [[ "$PR_AUTHOR" == 'dependabot[bot]' && -z "$issue_number" ]]; then
+            issue_number=63
+          fi
           if [[ -z "$issue_number" ]]; then
             echo "PR body must reference a pre-existing issue using Closes #123 or Refs #123." >&2
             exit 1

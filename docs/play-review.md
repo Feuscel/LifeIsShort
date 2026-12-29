@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Permissions | The service requires Android system binding. No foreground service, notification, Internet or SMS permissions remain. | Run `bash scripts/check-apk.sh FILE.apk` on a candidate with ANDROID_HOME set. |
 | Screen access | The service receives window events across apps to reset navigation. It checks consent before processing events and inspects a window only for a supported, enabled app. | Test direct Android activation, upgrade and refusal in [device tests](testing.md). |
-| Local data | Preferences may be backed up. Consent is separate and excluded from backup and transfer. Debug diagnostics may log structural IDs. | Check the [bundled privacy policy](../app/src/main/res/raw/privacy.txt) and compare the release manifest with the Data safety form. |
+| Local data | Preferences may be backed up. Consent is separate and excluded from backup and transfer. The service does not log navigation or view IDs. | Check the [bundled privacy policy](../app/src/main/res/raw/privacy.txt) and compare the release manifest with the Data safety form. |
 | Distribution | GitHub builds signed APKs. A local bundle without release credentials is unsigned. The tag workflow uses its run number plus one as the stable version code. | Before using two channels, coordinate version codes across GitHub and Play. Check the installed signer and upgrade path on an internal track. |
 
 See [F-Droid and internal Play preparation](distribution.md) for signing and version checks.
@@ -38,3 +38,11 @@ Record a continuous demo with test accounts. Start with **Not now**, show that f
 ## Installation blocks
 
 A Play Protect warning during installation is separate from Play Store review and Android restricted settings. Keep Play Protect enabled. Check [Google’s warning guidance](https://developers.google.com/android/play-protect/warning-dev-guidance). For an [appeal](https://support.google.com/googleplay/android-developer/contact/protectappeals), identify the exact affected signed APK and its SHA-256. Never send a private build or a signing key. Removing unused permissions cannot guarantee installation.
+
+## Privacy review of the development build
+
+- The launcher activity is public. Android binds the exported accessibility service through the system-only binding permission. Check the merged APK for added permissions from libraries.
+- The service receives events across apps to reset navigation. It checks consent, supported packages and enabled rules before inspecting the active window. Delayed TikTok checks repeat these checks and discard stale windows.
+- TikTok matches visible navigation labels near screen edges. Instagram and YouTube detection use structural identifiers. Neither release nor debug service code logs the identifiers.
+- Feed choices may transfer. Consent lives in separate preferences excluded by both legacy backup rules and Android 12+ cloud and device transfer rules. Withdrawing consent stops processing. Revoking the Android permission is a separate step.
+- Runtime dependencies are AndroidX and Material. Review direct and transitive updates, including merged permissions, before accepting dependency PRs. Source inspection alone does not establish that dependencies are vulnerability-free.

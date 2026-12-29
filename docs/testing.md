@@ -119,8 +119,8 @@ viewers with no recognized source should stay open.
 ## Before supporting another app
 
 Run the Gradle checks in CONTRIBUTING.md and the device matrix above. If a
-viewer is missed, compare the debug build's ScrollBlockerService structural
-diagnostics with the expected context. Add a regression test for the observed
+viewer is missed, compare the observed navigation sequence
+with the expected context. Add a regression test for the observed
 structure before changing detection. Prefer stable identifiers. Where navigation labels are needed, restrict matches to navigation controls and test localized variants.
 
 Keep each app’s navigation state isolated. For the next app, define its sources
