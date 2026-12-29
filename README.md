@@ -24,7 +24,9 @@ LifeIsShort helps you stop doomscrolling on Android by blocking the endless vert
 
 **Want to keep shared clips?** Block Home and the Reels tab, then leave Direct Messages off. Select all three to block every detected Reel, including those opened from an unknown source.
 
-**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Profile when it recognizes a selected feed. Other tabs and videos shared in chats remain available. **Block all feeds** covers these three tabs.
+**Want to keep TikTok messages?** Turn on **TikTok feeds**. Only **For You** is selected initially. Choose **Following** and **Friends** separately. LIS taps Profile when it recognizes a selected feed. **Block all feeds** covers only these three tabs.
+
+**Block videos opened in DMs** is separate and off by default. When enabled, LIS goes back once when it detects a video opened from a TikTok conversation. You can use this rule alone. Detection depends on TikTok exposing a recognizable chat and video viewer.
 
 LifeIsShort acts when a supported viewer opens. Thumbnails can still appear. App updates sometimes change screen identifiers and break detection. [Report a missed feed or unexpected redirect](https://github.com/Feuscel/LifeIsShort/issues/new?template=bug_report.yml).
 

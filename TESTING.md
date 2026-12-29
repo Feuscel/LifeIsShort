@@ -51,9 +51,20 @@ Use the regular TikTok app. Lite and browser versions are outside this test.
 1. With **TikTok feeds** off, check that all tabs open normally. Enable it and confirm only **For You** is selected initially.
 2. Open For You. Expect TikTok Profile (**Profil** in French). Confirm Following and Friends stay open.
 3. Enable each feed individually, then test all combinations. Friends may appear on the upper strip or bottom bar. Each selected feed should open Profile.
-4. Verify that Inbox, conversations, shared videos, Profile and search remain accessible. Switch apps mid-redirect. No other app should receive a tap.
+4. With **Block videos opened in DMs** off, verify that Inbox, conversations, shared videos, Profile and search remain accessible. Switch apps mid-redirect. No other app should receive a tap.
 5. Check both bulk actions. Disable and re-enable TikTok blocking and restart LIS. Confirm choices persist without changing Reels or Shorts settings.
 6. If a feed stays open, report its tab labels, placement and language without screenshots of private content.
+
+### TikTok direct messages
+
+1. Check that the DM rule starts off and neither bulk feed action changes it. Enable the rule with all three feeds off. Restart LIS to verify persistence.
+2. Open a shared video from a conversation. Expect one Back action to the same conversation, including after reading for a minute. Repeat with all feeds on. The DM rule should never open Profile.
+3. Try typing, opening a profile, a photo, and a regular feed video. Check for unwanted Back actions. Switch apps while a video opens. Disable the rule and confirm shared clips remain open.
+4. Record the TikTok version and which steps failed. Keep messages, names and media private.
+
+The DM rule uses a bottom editor and a tall conversation list, then a short transition to a video player or detail screen with stacked action buttons. Different layouts may be missed or misidentified.
+
+### Feed detection
 
 Detection requires visible Home and clickable Profile controls and an unambiguous selection. If no bottom tab is marked selected, Inbox must also be recognizable. Upper feeds also require For You and Following labels. Missing or unfamiliar navigation can prevent blocking. English, French, Spanish, Portuguese, German and Italian labels are included for testing.
 

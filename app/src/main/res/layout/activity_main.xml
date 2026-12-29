@@ -220,7 +220,12 @@
                         android:layout_marginStart="8dp"
                         android:layout_marginEnd="8dp"
                         android:minHeight="48dp"
-                        tools:text="Block all sources" />
+                        tools:text="Block all feeds" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/tiktokDmSwitch"
+                        style="@style/SettingsSwitch"
+                        android:text="@string/tiktok_dm_videos" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

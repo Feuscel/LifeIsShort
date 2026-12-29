@@ -96,6 +96,12 @@ class MainActivity : AppCompatActivity() {
                 refreshSourceControls()
             }
         }
+        findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).setOnCheckedChangeListener { _, enabled ->
+            if (!updatingSourceControls) {
+                ScrollBlockerSettings.setBlockTikTokDmVideos(this, enabled)
+                refreshSourceControls()
+            }
+        }
         for (control in tiktokSwitches.values) {
             control.contentDescription = getString(R.string.block_tiktok_feed, control.text)
             control.setOnCheckedChangeListener { _, _ ->
@@ -306,9 +312,15 @@ class MainActivity : AppCompatActivity() {
         tiktokEnabledSwitch.isChecked = enabled
         findViewById<View>(R.id.tiktokOptionsContainer).visibility = if (enabled) View.VISIBLE else View.GONE
         val feeds = ScrollBlockerSettings.tikTokFeeds(this)
+        val blockDm = ScrollBlockerSettings.blockTikTokDmVideos(this)
+        findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).isChecked = blockDm
         for ((feed, control) in tiktokSwitches) control.isChecked = feed in feeds
         findViewById<TextView>(R.id.tiktokSummary).setText(
-            if (feeds.isEmpty()) R.string.tiktok_none else R.string.tiktok_summary
+            when {
+                feeds.isNotEmpty() -> R.string.tiktok_summary
+                blockDm -> R.string.tiktok_dm_only
+                else -> R.string.tiktok_none
+            }
         )
         findViewById<MaterialButton>(R.id.allTikTokButton).setText(
             if (feeds.size == TikTokFeed.entries.size) R.string.unblock_all_tiktok

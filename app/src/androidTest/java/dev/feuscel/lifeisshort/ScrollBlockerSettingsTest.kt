@@ -32,6 +32,13 @@ class ScrollBlockerSettingsTest {
             assertFalse(ScrollBlockerSettings.isAppEnabled(context, tiktok))
             ScrollBlockerSettings.setAppEnabled(context, tiktok, true)
 
+            assertFalse(ScrollBlockerSettings.blockTikTokDmVideos(context))
+            ScrollBlockerSettings.setBlockTikTokDmVideos(context, true)
+            ScrollBlockerSettings.setTikTokFeeds(context, emptySet())
+            assertTrue(ScrollBlockerSettings.blockTikTokDmVideos(context))
+            ScrollBlockerSettings.setBlockTikTokDmVideos(context, false)
+            assertTrue(ScrollBlockerSettings.tikTokFeeds(context).isEmpty())
+
             val youtube = ScrollBlockerSettings.TargetApp.YOUTUBE
             assertFalse(ScrollBlockerSettings.isAppEnabled(context, youtube))
             ScrollBlockerSettings.setAppEnabled(context, youtube, true)
