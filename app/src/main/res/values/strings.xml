@@ -28,11 +28,12 @@
     <string name="friends">Friends</string>
     <string name="tiktok_summary">Blocked feeds open your TikTok Profile.</string>
     <string name="tiktok_dm_videos">Block videos opened in DMs</string>
+    <string name="dm_debug_status">DM test · %1$s</string>
     <string name="tiktok_dm_only">Only DM videos are blocked. Feeds stay open.</string>
     <string name="tiktok_none">Select a feed to redirect to Profile.</string>
     <string name="block_tiktok_feed">Block TikTok %1$s feed</string>
-    <string name="block_all_tiktok">Block all feeds</string>
-    <string name="unblock_all_tiktok">Unblock all feeds</string>
+    <string name="block_all_tiktok">Block all four</string>
+    <string name="unblock_all_tiktok">Unblock all four</string>
     <string name="agree_open">Agree and open settings</string>
     <string name="agree_enable">Agree and start blocking</string>
     <string name="consent_required">Blocking paused. Review screen access to start.</string>

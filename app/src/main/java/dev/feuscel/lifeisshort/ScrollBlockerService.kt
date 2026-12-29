@@ -60,12 +60,14 @@ class ScrollBlockerService : AccessibilityService() {
             TargetApp.TIKTOK -> {
                 val blocked = ScrollBlockerSettings.tikTokFeeds(this)
                 val blockDm = ScrollBlockerSettings.blockTikTokDmVideos(this)
+                val debugDm = blockDm && applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
                 if (!blockDm) dm.reset()
                 if (blocked.isEmpty() && !blockDm) return reset(app)
                 withActiveRoot(app, packageName) { root ->
                     var hasBar = false
                     TikTokWindow(root).inspect { screen, profile ->
                         hasBar = true
+                        if (debugDm) TikTokDmTrace.add("N")
                         dm.reset()
                         if (blocked.isNotEmpty()) handleTikTok(root, blocked, screen, profile)
                     }
@@ -74,7 +76,7 @@ class ScrollBlockerService : AccessibilityService() {
                         val activity = if (windowChanged) event.className?.toString()
                             ?.substringAfterLast('.')?.takeIf { it.endsWith("Activity") } else null
                         if (TikTokDmWindow(root).inspect(dm, SystemClock.uptimeMillis(),
-                                event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED, activity)
+                                event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED, activity, debugDm)
                         ) goBack(root, app)
                     }
                 }

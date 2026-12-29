@@ -44,6 +44,13 @@ object ScrollBlockerSettings {
         preferences(context).edit { putBoolean(appKey(TargetApp.TIKTOK, "dm_videos"), enabled) }
     }
 
+    internal fun setAllTikTok(context: Context, enabled: Boolean) {
+        preferences(context).edit {
+            TikTokFeed.entries.forEach { putBoolean(appKey(TargetApp.TIKTOK, it.key), enabled) }
+            putBoolean(appKey(TargetApp.TIKTOK, "dm_videos"), enabled)
+        }
+    }
+
     internal fun tikTokFeeds(context: Context): Set<TikTokFeed> {
         val prefs = preferences(context)
         return TikTokFeed.entries.filterTo(mutableSetOf()) {

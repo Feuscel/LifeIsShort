@@ -57,12 +57,14 @@ Use the regular TikTok app. Lite and browser versions are outside this test.
 
 ### TikTok direct messages
 
-1. Check that the DM rule starts off and neither bulk feed action changes it. Enable the rule with all three feeds off. Restart LIS to verify persistence.
+1. Check that the DM switch starts off above the bulk button. With only three feeds selected, tap **Block all four** and verify all four switches turn on. Tap **Unblock all four** and verify they all turn off. Enable the rule with all three feeds off. Restart LIS to verify persistence.
 2. Open a shared video from a conversation. Expect one Back action to the same conversation, including after reading for a minute. Repeat with all feeds on. The DM rule should never open Profile.
 3. Try typing, opening a profile, a photo, and a regular feed video. Check for unwanted Back actions. Switch apps while a video opens. Disable the rule and confirm shared clips remain open.
 4. Record the TikTok version and which steps failed. Keep messages, names and media private.
 
-The DM rule uses a bottom editor and a tall conversation list, then a short transition to a video player or detail screen with stacked action buttons. Different layouts may be missed or misidentified.
+The DM rule looks for a chat activity or a conversation list with a bottom editor, then a short transition to a video viewer. A reply field can remain visible. Player, playback control, detail activity and action buttons provide viewer evidence. Different layouts may be missed or misidentified.
+
+For debug builds only, leave LIS, open a chat, tap a shared video and return directly to LIS. Report the **DM test** code below the bulk button. It combines flags seen during the test, without recording screen content. N = navigation, S = scan, E = editor, L = list, C = chat layout, T = tap, A = activity, V = player, P = playback control, R = action buttons, B = Back requested, X = scan limit. The code clears when you leave LIS again.
 
 ### Feed detection
 

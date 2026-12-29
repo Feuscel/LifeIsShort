@@ -44,6 +44,24 @@ class TikTokDmTest {
         assertFalse(viewer(5000, "DetailActivity"))
     }
 
+    @Test fun replyViewerCanExposeOnlySeekBarAndActions() {
+        chat(true)
+        assertTrue(dm.shouldReturn(350, false, false, null, false, true, playbackControl = true))
+        assertFalse(dm.shouldReturn(500, false, true, null, false, true, playbackControl = true))
+    }
+
+    @Test fun chatActivityWorksWithoutAnExposedEditor() {
+        assertFalse(dm.shouldReturn(100, false, false, "ChatRoomActivity", false, false))
+        assertTrue(dm.shouldReturn(400, false, false, "AwemeDetailActivity", true, false))
+    }
+
+    @Test fun ordinaryAudioControlAndUnknownActivityStayOpen() {
+        chat(true)
+        assertFalse(dm.shouldReturn(350, false, false, null, false, false, playbackControl = true))
+        assertFalse(dm.shouldReturn(450, false, false, "PhotoActivity", true, true))
+        assertFalse(viewer(500))
+    }
+
     @Test fun resetCancelsPendingBack() {
         chat(true)
         dm.reset()

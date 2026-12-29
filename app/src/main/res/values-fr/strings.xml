@@ -27,11 +27,12 @@
     <string name="friends">Amis</string>
     <string name="tiktok_summary">Les fils bloqués ouvrent votre profil TikTok.</string>
     <string name="tiktok_dm_videos">Bloquer les vidéos ouvertes en message privé</string>
+    <string name="dm_debug_status">Test MP · %1$s</string>
     <string name="tiktok_dm_only">Seules les vidéos en message privé sont bloquées. Les fils restent accessibles.</string>
     <string name="tiktok_none">Choisissez un fil à rediriger vers votre profil.</string>
     <string name="block_tiktok_feed">Bloquer le fil TikTok « %1$s »</string>
-    <string name="block_all_tiktok">Bloquer tous les fils</string>
-    <string name="unblock_all_tiktok">Débloquer tous les fils</string>
+    <string name="block_all_tiktok">Tout bloquer (4)</string>
+    <string name="unblock_all_tiktok">Tout débloquer (4)</string>
     <string name="agree_open">Accepter et ouvrir les paramètres</string>
     <string name="agree_enable">Accepter et activer le blocage</string>
     <string name="consent_required">Blocage en pause. Vérifiez l’accès à l’écran pour commencer.</string>

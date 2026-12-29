@@ -212,6 +212,11 @@
                         style="@style/SettingsSwitch"
                         android:text="@string/friends" />
 
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/tiktokDmSwitch"
+                        style="@style/SettingsSwitch"
+                        android:text="@string/tiktok_dm_videos" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/allTikTokButton"
                         style="@style/Widget.Material3.Button.TextButton"
@@ -220,12 +225,12 @@
                         android:layout_marginStart="8dp"
                         android:layout_marginEnd="8dp"
                         android:minHeight="48dp"
-                        tools:text="Block all feeds" />
+                        tools:text="Block all four" />
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/tiktokDmSwitch"
-                        style="@style/SettingsSwitch"
-                        android:text="@string/tiktok_dm_videos" />
+                    <TextView
+                        android:id="@+id/dmDebugStatus"
+                        style="@style/GuideBody"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

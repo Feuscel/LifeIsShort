@@ -112,9 +112,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<MaterialButton>(R.id.allTikTokButton).setOnClickListener {
-            val all = TikTokFeed.entries.toSet()
-            val feeds = if (ScrollBlockerSettings.tikTokFeeds(this) == all) emptySet() else all
-            ScrollBlockerSettings.setTikTokFeeds(this, feeds)
+            val allChecked = tiktokSwitches.values.all { it.isChecked } &&
+                findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).isChecked
+            ScrollBlockerSettings.setAllTikTok(this, !allChecked)
             refreshSourceControls()
         }
         youtubeEnabledSwitch.setOnCheckedChangeListener { _, enabled ->
@@ -194,6 +194,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        if (!isChangingConfigurations) TikTokDmTrace.clear()
         reminder.onStop(isChangingConfigurations)
         privacyDialog?.dismiss()
         privacyDialog = null
@@ -314,6 +315,11 @@ class MainActivity : AppCompatActivity() {
         val feeds = ScrollBlockerSettings.tikTokFeeds(this)
         val blockDm = ScrollBlockerSettings.blockTikTokDmVideos(this)
         findViewById<MaterialSwitch>(R.id.tiktokDmSwitch).isChecked = blockDm
+        findViewById<TextView>(R.id.dmDebugStatus).apply {
+            val show = blockDm && TikTokDmTrace.code.isNotEmpty()
+            visibility = if (show) View.VISIBLE else View.GONE
+            if (show) text = getString(R.string.dm_debug_status, TikTokDmTrace.code)
+        }
         for ((feed, control) in tiktokSwitches) control.isChecked = feed in feeds
         findViewById<TextView>(R.id.tiktokSummary).setText(
             when {
@@ -323,7 +329,7 @@ class MainActivity : AppCompatActivity() {
             }
         )
         findViewById<MaterialButton>(R.id.allTikTokButton).setText(
-            if (feeds.size == TikTokFeed.entries.size) R.string.unblock_all_tiktok
+            if (blockDm && feeds.size == TikTokFeed.entries.size) R.string.unblock_all_tiktok
             else R.string.block_all_tiktok
         )
     }

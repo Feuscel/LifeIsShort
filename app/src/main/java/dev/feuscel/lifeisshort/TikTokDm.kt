@@ -2,6 +2,11 @@ package dev.feuscel.lifeisshort
 
 /** Retain only a short-lived navigation transition, never conversation data. */
 internal class TikTokDm {
+    companion object {
+        private val chatActivities = setOf("ChatRoomActivity", "IMChatRoomActivity", "ChatRoomActivityV2")
+        private val videoActivities = setOf("DetailActivity", "VideoDetailActivity", "AwemeDetailActivity")
+    }
+
     private var inChat = false
     private var leftAt: Long? = null
     private var openingAt: Long? = null
@@ -16,11 +21,16 @@ internal class TikTokDm {
 
     fun shouldReturn(
         now: Long, chat: Boolean, click: Boolean, activity: String?,
-        video: Boolean, actionRail: Boolean
+        video: Boolean, actionRail: Boolean, playbackControl: Boolean = false
     ): Boolean {
-        val detailOpened = activity == "DetailActivity" || activity == "VideoDetailActivity"
-        if (activity != null && !detailOpened) reset()
-        if (chat && !detailOpened) {
+        val detailOpened = activity in videoActivities
+        val chatOpened = activity in chatActivities
+        if (activity != null && !detailOpened && !chatOpened) {
+            reset()
+            if (!chat) return false
+        }
+        if (chatOpened || (chat && !detailOpened)) {
+            if (chatOpened || !inChat) openingAt = null
             inChat = true
             leftAt = null
             if (click) openingAt = now
@@ -42,7 +52,10 @@ internal class TikTokDm {
         if (click || detailOpened) openingAt = now
         if (detailOpened) detail = true
         val opened = openingAt ?: return false
-        if (now - opened !in 0L..2500L || !actionRail || (!video && !detail)) return false
+        // A DM viewer may expose a reply box and a seek bar but hide the video surface.
+        val viewer = (actionRail && (video || detail || playbackControl)) ||
+            (detail && (video || playbackControl))
+        if (now - opened !in 0L..2500L || !viewer) return false
         reset()
         return true
     }
