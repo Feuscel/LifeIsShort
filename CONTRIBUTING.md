@@ -90,3 +90,10 @@ Before opening a PR, run `python3 scripts/check-docs.py` and
 These check local guide links, image paths, README formatting, Android consent
 backup exclusions, exported components and workflow action pins. Verify external
 links and compare screenshots with the published app manually.
+
+Run `python3 scripts/test_android_security.py` to test the accessibility and
+permission checks. To include components added by libraries, run
+`./gradlew assembleDebug :app:processReleaseManifestForPackage` followed by
+`python3 scripts/android_security.py`. This checks both Gradle manifests
+without signing a release. Review any new exported component, permission or
+accessibility capability against the privacy policy before changing the checks.
