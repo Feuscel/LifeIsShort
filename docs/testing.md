@@ -3,11 +3,25 @@
 Run the [development checks](../CONTRIBUTING.md#development-setup) first.
 Use a test account and record the app version, Android version and device model.
 
-## Android 17 device tests
+## Android device tests
 
 Run `./gradlew connectedDebugAndroidTest` on a disposable device or emulator. These tests change local consent and feed preferences during execution. They cover consent refusal and withdrawal, reminder dismissal across screen recreation and app reopening, and settings migration.
 
-In GitHub Actions, choose **Android 17 device tests → Run workflow** to use a clean API 37 emulator. The workflow also runs on pull requests that touch Android code, build settings or the workflow itself. Open the **android17-results** artifact within seven days to inspect the Gradle XML and HTML reports. If the device fails to boot, check the job log instead.
+The TikTok control test also verifies that the bulk button changes all four
+switches. In GitHub Actions, choose **Android device tests → Run workflow**.
+Pull requests that change Android code, build settings or the workflow run
+the same tests on three clean emulators.
+
+| Device | Why we test it |
+| --- | --- |
+| Android 7.0 (API 24) | Oldest supported version, including the reminder without background blur |
+| Android 12 (API 31) | First version that can use the hardware-accelerated reminder blur |
+| Android 17 (API 37) | Current target and Pixel test version |
+
+Each job verifies the running API level before testing. Open its
+`android-api-<level>-results` artifact within seven days for XML and HTML
+reports. If a device fails to boot, inspect that job’s log. The other jobs
+continue independently. Check the blur and text contrast visually on a device.
 
 The emulator has no social accounts. Use a physical phone for the feed, upgrade and power checks below.
 
