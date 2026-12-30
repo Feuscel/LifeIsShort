@@ -12,6 +12,10 @@ internal class TikTokWindow(private val root: AccessibilityNodeInfo) {
     private var remaining = 1500
     private var profile: AccessibilityNodeInfo? = null
 
+    /**
+     * Invoke [onScreen] only when navigation and the Profile control are present
+     * within the traversal budget. The Profile node is valid only during the callback.
+     */
     fun inspect(onScreen: (TikTokScreen, AccessibilityNodeInfo) -> Unit) {
         if (bounds.isEmpty) return
         try {

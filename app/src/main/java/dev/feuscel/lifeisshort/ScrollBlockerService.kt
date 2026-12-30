@@ -82,6 +82,11 @@ class ScrollBlockerService : AccessibilityService() {
         }
     }
 
+    /**
+     * The foreground app can change between event delivery and window lookup.
+     * Only call [inspect] for the expected package. Its root is borrowed for this
+     * call and must never be captured by a delayed callback.
+     */
     private inline fun withActiveRoot(
         app: TargetApp,
         packageName: String?,
@@ -130,6 +135,11 @@ class ScrollBlockerService : AccessibilityService() {
         }
     }
 
+    /**
+     * Revalidate a pending chat transition against current consent, switches and focus.
+     * A delayed check may return to chat but must never trigger a feed redirect or
+     * schedule another round of retries.
+     */
     private fun recheckDm(pkg: String) {
         val app = TargetApp.TIKTOK
         if (dmPackage != pkg || !dm.awaitingViewer(SystemClock.uptimeMillis())) return

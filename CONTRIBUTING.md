@@ -33,6 +33,9 @@ Instrumented tests require a connected Android device or emulator. Changes to ac
 
 ## Where to make changes
 
+New to the code? [Follow one Reel from a switch to an Android action](docs/code-guide.md)
+and run the matching test without a phone.
+
 | Change | Starting point |
 | --- | --- |
 | App switches and descriptions | `MainActivity.kt`, `activity_main.xml`, `strings.xml` |

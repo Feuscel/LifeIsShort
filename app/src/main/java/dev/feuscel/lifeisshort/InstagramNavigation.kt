@@ -8,6 +8,11 @@ internal class InstagramNavigation {
     private var backPending = false
     private var lastHomeAttempt: Long? = null
 
+    /**
+     * Consume one observation in event order. [context] describes the current UI,
+     * which may differ from the screen that opened the viewer. Pass monotonic uptime
+     * in milliseconds as [now] so repeated events cannot trigger rapid Home taps.
+     */
     fun decide(
         configuration: BlockingConfiguration,
         context: ScreenContext,

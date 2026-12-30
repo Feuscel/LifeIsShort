@@ -17,6 +17,12 @@ internal data class BlockingConfiguration(
     fun blocksSource(source: ScrollBlockerSettings.Source): Boolean =
         enabled && (blocksAllSources() || source in blockedSources)
 
+    /**
+     * Decide whether a confirmed Instagram viewer should close.
+     *
+     * A partial selection needs a known, selected [origin]. Selecting every source
+     * also covers unknown entry points. The caller still has to identify a viewer.
+     */
     fun blocksViewer(origin: ScreenContext): Boolean {
         if (!enabled) return false
         if (blocksAllSources()) return true
