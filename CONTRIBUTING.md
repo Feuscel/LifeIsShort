@@ -97,3 +97,16 @@ permission checks. To include components added by libraries, run
 `python3 scripts/android_security.py`. This checks both Gradle manifests
 without signing a release. Review any new exported component, permission or
 accessibility capability against the privacy policy before changing the checks.
+
+## English and French strings
+
+Add each translatable Android string to both `values` (English) and `values-fr`.
+Files can have different names. Keep shared constants in `values` only with
+`translatable="false"`. Use numbered placeholders such as `%1$s` and `%2$d`.
+You can reorder them in French. Use `%%` in formatted strings or
+`formatted="false"` for literal percent signs.
+
+Run `python3 scripts/check_translations.py` from the repository root.
+It checks string keys, blank values and the numbered string and integer
+placeholders used by LIS. Run `python3 scripts/test_translations.py` when
+changing the checker. Review translation quality and screen layout manually.
