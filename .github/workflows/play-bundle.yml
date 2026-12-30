@@ -1,0 +1,66 @@
+name: Prepare unsigned Play bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Fresh internal version (X.Y.Z-internal.N)'
+        required: true
+        type: string
+      version_code:
+        description: 'Unused Android version code checked against all Play tracks'
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/play-bundle.yml'
+      - 'scripts/check-internal-bundle.sh'
+      - 'scripts/check-version.sh'
+      - 'scripts/package-play-bundle.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_VERSION_NAME: ${{ github.event_name == 'pull_request' && '0.0.0-internal.1' || inputs.version_name }}
+      APP_VERSION_CODE: ${{ github.event_name == 'pull_request' && '1' || inputs.version_code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate internal version
+        run: bash scripts/check-version.sh internal
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Test, lint and build without signing credentials
+        run: ./gradlew testDebugUnitTest lintDebug bundleRelease
+
+      - name: Verify bundletool and package the unsigned bundle
+        run: |
+          set -euo pipefail
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --location --retry 3 --proto '=https' -o "$BUNDLETOOL_JAR" \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL_JAR" | sha256sum --check
+          bash scripts/package-play-bundle.sh >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save verified files for local signing
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: LifeIsShort-${{ env.APP_VERSION_NAME }}-${{ env.APP_VERSION_CODE }}-UNSIGNED
+          path: build/play-unsigned/
+          retention-days: 7
+          if-no-files-found: error
