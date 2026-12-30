@@ -27,6 +27,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import kotlin.math.roundToInt
 
+/**
+ * Edits feed preferences and presents the screen access disclosure.
+ *
+ * A saved choice does not grant consent or enable Android accessibility. Refresh the
+ * permission state when the user returns from Settings. [ScrollBlockerService] checks
+ * access independently because it can run while this activity is closed.
+ */
 class MainActivity : AppCompatActivity() {
 
     private val reminder by viewModels<AccessibilityReminder>()
