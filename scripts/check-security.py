@@ -41,3 +41,18 @@ for workflow in Path(".github/workflows").glob("*.y*ml"):
         if match and not match[1].startswith("./"):
             require(re.fullmatch(r"[^@]+@[0-9a-f]{40}", match[1]),
                     f"{workflow}: pin {match[1]} to a full commit")
+
+# Guard the release job boundaries in the checked-in workflow layout.
+release = Path(".github/workflows/release.yml").read_text()
+jobs = dict(re.findall(r"^  (\w+):\n(.*?)(?=^  \w+:|\Z)", release.split("\njobs:\n", 1)[1], re.M | re.S))
+require(set(jobs) == {"verify", "release", "publish"}, "Review release job boundaries")
+signing = jobs["release"]
+require("    needs: verify" in signing.splitlines() and
+        "    environment: release" in signing.splitlines(),
+        "Require verification and release environment approval before signing")
+require("    needs: release" in jobs["publish"].splitlines(),
+        "Require successful signing before publishing")
+for job in ("verify", "publish"):
+    require("secrets." not in jobs[job], f"Keep signing credentials out of {job}")
+require(release.count("contents: write") == 1 and "contents: write" in jobs["publish"],
+        "Only publication needs write access")

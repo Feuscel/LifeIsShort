@@ -18,9 +18,12 @@ the intended rules and do not activate them on their own.
    button on the Security tab. CodeQL uses the checked-in advanced workflow.
 4. Review Actions permissions, users with write access and signing secret access.
    Repository secrets are available to trusted workflows on other branches.
-   For stronger isolation, migrate the four existing secrets to a protected
-   release environment limited to version tags and update the signing job to
-   reference it in the same maintenance window. Keep a verified offline backup.
+   Keep the **release** environment restricted to tags matching `v*` with a
+   required maintainer reviewer and administrator bypass disabled. A solo
+   maintainer needs self-review enabled. Verify these settings before tagging.
+   The environment gates the signing job. It cannot isolate repository secrets.
+   Leave the originals intact until a separate migration has a verified backup
+   and a recovery plan.
    Never print secrets, put them in issues or replace the existing release key.
 5. On the next normal PR, verify that required checks appear and block merging
    until green. Check the ruleset insights for tags without pushing a test tag.
