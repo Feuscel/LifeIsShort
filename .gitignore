@@ -22,3 +22,5 @@ signing.properties
 *.apk
 *.aab
 .kotlin/
+
+__pycache__/

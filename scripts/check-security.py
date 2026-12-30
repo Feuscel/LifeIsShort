@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+from android_security import CONFIG, check_config, check_manifest
 
 android = "{http://schemas.android.com/apk/res/android}"
 main = Path("app/src/main")
@@ -15,15 +16,10 @@ def require(ok, reason):
 
 manifest = ET.parse(main / "AndroidManifest.xml")
 app = manifest.find("application")
-service = app.find("service")
-require(service.get(android + "name") == ".ScrollBlockerService" and
-        service.get(android + "permission") == "android.permission.BIND_ACCESSIBILITY_SERVICE",
-        "Require Android system binding for the accessibility service")
-for component in app:
-    if component.get(android + "exported") == "true":
-        require(component is service or
-                (component.tag == "activity" and component.get(android + "name") == ".MainActivity"),
-                "Review newly exported Android component")
+check_manifest(manifest.getroot(), packaged=False)
+configs = list(Path("app/src").glob(f"*/res/xml*/{CONFIG}.xml"))
+require(configs == [main / "res/xml" / f"{CONFIG}.xml"], "Review accessibility overrides")
+check_config(ET.parse(configs[0]).getroot())
 
 for attr, resource, paths in [
     ("fullBackupContent", "backup_rules", ["exclude"]),
