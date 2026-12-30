@@ -33,12 +33,18 @@ for legitimate releases only.
 
 ## Checking Gradle security updates
 
-After an Android Gradle Plugin upgrade, run `./gradlew :buildEnvironment`
-to check the resolved build tools. When Gradle prints an arrow, the version
+After an Android Gradle Plugin upgrade, check both tool classpaths.
+
+```sh
+./gradlew :buildEnvironment
+./gradlew :app:dependencies --configuration androidLintTool
+```
+
+Android Lint resolves its own copies of some libraries. When Gradle prints an arrow, the version
 on the right is the one it selected. For example, the current build selects
 HttpClient 4.5.14 even though one tool requests 4.5.6.
 
-The root build script sets minimum versions for indirect dependencies that
+The root and app build scripts set minimum versions for indirect dependencies that
 Dependabot could not update directly. Keep the Bouncy Castle modules aligned.
 Remove a constraint when the plugin resolves a patched version without it.
 Compare `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`
