@@ -78,10 +78,12 @@ jobs:
               adb shell run-as "$pkg" rm -f shared_prefs/access_consent.xml
               adb shell cmd uimode night "$mode"
               sleep 2
-              adb shell am start -W -n "$pkg/.MainActivity"
+              adb shell input keyevent KEYCODE_HOME
+              adb shell am start -W -f 0x10008000 -n "$pkg/.MainActivity"
               sleep 3
               capture() {
                 sleep 1
+                adb shell dumpsys window windows | grep -F 'mCurrentFocus=' | grep -F "$pkg" || adb shell dumpsys activity activities | grep -E '(topResumedActivity|mResumedActivity)' | grep -F "$pkg"
                 adb exec-out screencap -p > "captures/$lang/$mode-$1.png"
               }
               capture disclosure
@@ -95,16 +97,23 @@ jobs:
                   x,y,u,v = map(int,re.findall(r'\d+',n.get('bounds')))
                   subprocess.run(['adb','shell','input','tap',str((x+u)//2),str((y+v)//2)],check=True)
                   break
+          else:
+              sys.exit("Control unavailable: " + sys.argv[2])
           PY
               }
               tap_control reminderGuide
               capture guide
-              adb shell am force-stop "$pkg"
-              adb shell settings put secure enabled_accessibility_services "$pkg/.ScrollBlockerService"
-              sleep 2
-              adb shell am start -W -n "$pkg/.MainActivity"
-              sleep 2
-              tap_control reminderSettings
+              adb shell input keyevent KEYCODE_HOME
+              adb shell settings put secure enabled_accessibility_services "$pkg/$pkg.ScrollBlockerService"
+              adb shell settings put secure accessibility_enabled 1
+              sleep 3
+              adb shell am start -W -f 0x10008000 -n "$pkg/.MainActivity"
+              sleep 3
+              if [[ $(adb shell settings get secure accessibility_enabled | tr -d '\r') == 1 ]]; then
+                tap_control reminderSettings
+              else
+                tap_control button2
+              fi
               sleep 2
               capture settings
               adb shell input swipe 500 1610 500 220 260
