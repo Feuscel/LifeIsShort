@@ -82,3 +82,13 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }
+
+// Lint resolves its own copies outside the plugin and app classpaths.
+dependencies.constraints {
+    add("androidLintTool", libs.tools.guava)
+    add("androidLintTool", libs.tools.commons)
+    add("androidLintTool", libs.tools.bcpkix)
+    add("androidLintTool", libs.tools.bcprov)
+    add("androidLintTool", libs.tools.bcutil)
+    add("androidLintTool", "org.apache.httpcomponents:httpclient:4.5.14")
+}
