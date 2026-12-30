@@ -103,20 +103,26 @@ jobs:
               }
               tap_control reminderGuide
               capture guide
+              # The listing uses the dark guide and the light settings overview.
+              # Capture each state once per locale on this empty emulator.
+              if [[ "$mode" == yes ]]; then continue; fi
               adb shell input keyevent KEYCODE_HOME
               adb shell settings put secure enabled_accessibility_services "$pkg/$pkg.ScrollBlockerService"
               adb shell settings put secure accessibility_enabled 1
-              sleep 3
+              sleep 5
               adb shell am start -W -f 0x10008000 -n "$pkg/.MainActivity"
               sleep 3
-              if [[ $(adb shell settings get secure accessibility_enabled | tr -d '\r') == 1 ]]; then
-                tap_control reminderSettings
-              else
-                tap_control button2
-              fi
-              sleep 2
+              tap_control reminderSettings
+              sleep 3
+              adb shell input keyevent KEYCODE_HOME
+              adb shell am start -W -f 0x10008000 -n "$pkg/.MainActivity"
+              sleep 3
               capture settings
+              adb shell cmd uimode night yes
+              sleep 3
               adb shell input swipe 500 1610 500 220 260
+              # Use the same dark-mode feed name as the listing export.
+              mode=yes
               capture feeds
             done
           done
