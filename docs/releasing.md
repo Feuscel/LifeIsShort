@@ -49,3 +49,26 @@ the checksum and uses write access without checking out project code.
 If the temporary artifact expires after one day, rerun all jobs for the
 same workflow run after confirming that main still matches and the release
 was not already published. Never move an existing tag.
+
+## Prepare a Google Play internal bundle
+
+Use **Actions → [Prepare unsigned Play bundle](../.github/workflows/play-bundle.yml) → Run workflow** on
+`main` after reviewing the commit and its CI results. This workflow does
+not sign, publish or contact Play Console.
+
+1. Choose a fresh version such as `1.4.0-internal.3`. Enter a positive
+   Android code higher than every code already uploaded across Play tracks.
+   Coordinate the next stable release code before using the reserved range.
+   The workflow cannot check which codes Play has used.
+2. Check the commit in the run summary. Download the artifact within seven
+   days and extract it. It contains the unsigned AAB and a SHA-256 file.
+3. On a trusted computer, compare the AAB digest against the run summary
+   using `sha256sum` or PowerShell `Get-FileHash`. Stop on any mismatch.
+   Sign a separate copy locally with the Play upload key. Only that signed
+   copy goes into an internal test draft.
+
+PRs changing the workflow or validation scripts exercise the build with
+test metadata and skip artifact upload. For local checks use a fresh clone
+so Android embeds the source revision. After the [internal build](distribution.md#google-play-internal-test),
+run `bash scripts/package-play-bundle.sh` with the same environment variables.
+The script requires a new `build/play-unsigned` directory for each build.
