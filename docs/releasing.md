@@ -7,12 +7,15 @@ Release APKs are signed with the project's release key. Keep the original releas
 - `RELEASE_KEY_ALIAS`: the key alias.
 - `RELEASE_KEY_PASSWORD`: the key password.
 
-For example, create a JKS keystore with `keytool -genkeypair -keystore lifeisshort-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias lifeisshort`. Encode the file with `base64 lifeisshort-release.jks > lifeisshort-release.jks.base64`, then securely transfer that file's contents and the passwords into the Actions secrets. Keep secure offline backups of the keystore and credentials; never commit them or put them in an issue, pull request, or build log. Losing the key prevents future APK updates from being installable over existing installs.
+Do not replace an existing release key. Losing it prevents users from
+installing updates over existing APKs. Never put signing files or credentials
+in a commit, issue, pull request or build log.
 
 Tags must use the `vMAJOR.MINOR.PATCH` format (for example, `v1.0.0`). The release workflow uses its GitHub Actions run number plus one. Code 8 is reserved for internal testing, so release run 8 produces code 9. Before another internal upload, check all Play tracks and the next GitHub code. See [distribution checks](distribution.md).
 
 Merge the reviewed PR and wait for Android verification on main. Push a fresh
 version tag on that exact commit to trigger [the release workflow](../.github/workflows/release.yml).
+Review the deployment request as described under [Release permissions](#release-permissions).
 Confirm its signature and checksum steps pass and both the APK and checksum
 appear on GitHub Releases. Never upload an unsigned build or reuse a tag.
 
@@ -33,8 +36,14 @@ python3 scripts/test-kit.py app/build/outputs/apk/debug/app-debug.apk build/test
 ## Release permissions
 
 Check [repository protections](repository-security.md) first. The workflow
-requires the tagged commit to equal the tip of main at checkout. Keep main
-stable until that check finishes. Only the signing step receives key material.
+checks the tag, version and main commit, then runs tests and lint. In Actions,
+open the run and review the tag and commit before approving the **release**
+deployment. Approval authorizes signing and automatic GitHub publication.
+Reject unexpected requests. Keep main stable through the second checkout.
+The signing job rechecks main and the latest stable tag after approval.
+
+Only the assembly step in this workflow receives signing credentials.
+Repository secrets remain available to other trusted workflows until migrated.
 A separate publish job downloads the verified APK and checksum, rechecks
 the checksum and uses write access without checking out project code.
 If the temporary artifact expires after one day, rerun all jobs for the
