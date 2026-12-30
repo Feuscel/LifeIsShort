@@ -35,11 +35,11 @@ Complete the audience, trader status, legal identity, contact verification and I
 
 ## Reviewer demo script
 
-Record on a clean device using test content. Show the real disclosure and Android prompts without cuts that conceal the decision.
+Record on a clean device using test content. Show the full disclosure, scrolling slowly if necessary. Include both refusal and acceptance and the Android permission prompt. Use captions or narration to explain any automatic navigation.
 
 1. Launch LIS. Read the disclosure, open the offline policy, dismiss it and choose **Not now**. Show that selecting a feed alone cannot enable blocking.
-2. Select Instagram Home and Reels, leave Direct Messages off, enable YouTube and choose TikTok For You. Open the disclosure and agree. Show the Android Accessibility switch and its system warning.
-3. Return to LIS. Show the active status, a blocked Reel, a regular YouTube video followed by a Short, and a TikTok redirect to a test profile. Show one allowed feed.
+2. Select Instagram Home and Reels, leave Direct Messages off, enable YouTube and choose TikTok For You. Show how to reopen the disclosure after declining, then agree. Show the Android Accessibility switch and its system warning.
+3. Return to LIS. Show the active status, a blocked Reel, a regular YouTube video followed by a Short, and a TikTok redirect to a test profile. Show one allowed feed. Enable the separate TikTok DM rule and show a shared video returning to a test conversation.
 4. Withdraw consent. Confirm a previously blocked feed stays open. Disable LIS in Android Accessibility.
 
 Upload a reviewer-accessible video and provide its URL in the declaration. Check [AccessibilityService requirements](https://support.google.com/googleplay/android-developer/answer/10964491) and [Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469) when filing.

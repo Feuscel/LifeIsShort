@@ -22,3 +22,7 @@ signing.properties
 *.apk
 *.aab
 .kotlin/
+
+# Local Play upload signing files
+lis-upload-certificate.pem
+signing-*.tmp
