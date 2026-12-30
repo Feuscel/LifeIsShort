@@ -20,6 +20,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -27,6 +28,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import kotlin.math.roundToInt
 
+/**
+ * Edits feed preferences and presents the screen access disclosure.
+ *
+ * A saved choice does not grant consent or enable Android accessibility. Refresh the
+ * permission state when the user returns from Settings. [ScrollBlockerService] checks
+ * access independently because it can run while this activity is closed.
+ */
 class MainActivity : AppCompatActivity() {
 
     private val reminder by viewModels<AccessibilityReminder>()
@@ -54,7 +62,11 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            // Older ScrollViews can scroll a focused button into their bottom padding,
+            // leaving it behind three-button navigation. Inset the viewport itself.
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                setMargins(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            }
             insets
         }
 

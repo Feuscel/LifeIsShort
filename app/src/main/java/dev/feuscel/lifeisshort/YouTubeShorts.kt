@@ -4,6 +4,10 @@ package dev.feuscel.lifeisshort
 internal class YouTubeShorts {
     private var dismissedWindow: Int? = null
 
+    /**
+     * Request Back once per visible viewer in [windowId]. An observation without
+     * viewer anchors clears the dismissal so a later Short can be handled again.
+     */
     fun shouldGoBack(windowId: Int, visible: (String) -> Boolean): Boolean {
         if (viewerIds.none(visible)) {
             reset()

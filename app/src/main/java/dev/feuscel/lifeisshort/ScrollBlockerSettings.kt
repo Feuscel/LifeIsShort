@@ -5,6 +5,11 @@ import androidx.core.content.edit
 
 /** Per-app master and source preferences shared by the UI and accessibility service. */
 object ScrollBlockerSettings {
+    /**
+     * Maps Android packages to stored preferences. Keep [settingsKey] stable across
+     * upgrades and resolve events through [TargetApp.fromPackage] so regional TikTok
+     * packages share the same switches.
+     */
     enum class TargetApp(val packageName: String, val settingsKey: String) {
         INSTAGRAM("com.instagram.android", "instagram"),
         YOUTUBE("com.google.android.youtube", "youtube"),
@@ -44,6 +49,10 @@ object ScrollBlockerSettings {
         preferences(context).edit { putBoolean(appKey(TargetApp.TIKTOK, "dm_videos"), enabled) }
     }
 
+    /**
+     * Update all three feeds and shared videos together. The separate app switch
+     * pauses blocking without erasing these choices.
+     */
     internal fun setAllTikTok(context: Context, enabled: Boolean) {
         preferences(context).edit {
             TikTokFeed.entries.forEach { putBoolean(appKey(TargetApp.TIKTOK, it.key), enabled) }

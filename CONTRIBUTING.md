@@ -33,6 +33,9 @@ Instrumented tests require a connected Android device or emulator. Changes to ac
 
 ## Where to make changes
 
+New to the code? [Follow one Reel from a switch to an Android action](docs/code-guide.md)
+and run the matching test without a phone.
+
 | Change | Starting point |
 | --- | --- |
 | App switches and descriptions | `MainActivity.kt`, `activity_main.xml`, `strings.xml` |
@@ -90,3 +93,41 @@ Before opening a PR, run `python3 scripts/check-docs.py` and
 These check local guide links, image paths, README formatting, Android consent
 backup exclusions, exported components and workflow action pins. Verify external
 links and compare screenshots with the published app manually.
+
+Run `python3 scripts/test_android_security.py` to test the accessibility and
+permission checks. To include components added by libraries, run
+`./gradlew assembleDebug :app:processReleaseManifestForPackage` followed by
+`python3 scripts/android_security.py`. This checks both Gradle manifests
+without signing a release. Review any new exported component, permission or
+accessibility capability against the privacy policy before changing the checks.
+
+## English and French strings
+
+Add each translatable Android string to both `values` (English) and `values-fr`.
+Files can have different names. Keep shared constants in `values` only with
+`translatable="false"`. Use numbered placeholders such as `%1$s` and `%2$d`.
+You can reorder them in French. Use `%%` in formatted strings or
+`formatted="false"` for literal percent signs.
+
+Run `python3 scripts/check_translations.py` from the repository root.
+It checks string keys, blank values and the numbered string and integer
+placeholders used by LIS. Run `python3 scripts/test_translations.py` when
+changing the checker. Review translation quality and screen layout manually.
+
+## Changing the privacy policy
+
+When screen access, storage or navigation changes, review both offline policies
+in `app/src/main/res/raw/privacy.txt` and `raw-fr/privacy.txt` and the public
+`privacy/index.html` on the `gh-pages` branch. Keep older release guidance
+accurate while a newer build is in testing.
+
+Run `python3 scripts/test_privacy.py` offline. To check a proposed website
+change, run `python3 scripts/check_privacy.py /path/to/privacy/index.html`
+from the app repository. The website workflow checks the live page weekly,
+on relevant changes and on manual runs. Coordinate edits across branches
+and rerun it after Pages deploys.
+
+The check compares English headings and paragraphs starting at Screen access,
+allowing the reviewed TikTok and consent differences in `WEB_WORDING`.
+It also checks the app URL and contact details. Review French wording and
+the accuracy of all claims against the actual app behavior yourself.

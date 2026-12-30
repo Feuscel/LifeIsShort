@@ -13,11 +13,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Build signed APK
+  verify:
+    name: Verify release before approval
     outputs:
       version: ${{ steps.release.outputs.version_name }}
-      attempt: ${{ github.run_attempt }}
+      code: ${{ steps.release.outputs.version_code }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -60,10 +60,43 @@ jobs:
           APP_VERSION_CODE: ${{ steps.release.outputs.version_code }}
         run: ./gradlew testDebugUnitTest lintDebug
 
+  release:
+    name: Build signed APK
+    needs: verify
+    environment: release
+    outputs:
+      version: ${{ needs.verify.outputs.version }}
+      attempt: ${{ github.run_attempt }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Recheck main after approval
+        run: test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Recheck the latest stable tag after approval
+        env:
+          APP_VERSION_NAME: ${{ needs.verify.outputs.version }}
+          APP_VERSION_CODE: ${{ needs.verify.outputs.code }}
+        run: bash scripts/check-version.sh release
+
       - name: Assemble signed release APK
         env:
-          APP_VERSION_NAME: ${{ steps.release.outputs.version_name }}
-          APP_VERSION_CODE: ${{ steps.release.outputs.version_code }}
+          APP_VERSION_NAME: ${{ needs.verify.outputs.version }}
+          APP_VERSION_CODE: ${{ needs.verify.outputs.code }}
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -81,7 +114,7 @@ jobs:
       - name: Prepare APK and checksum
         id: artifact
         env:
-          VERSION_NAME: ${{ steps.release.outputs.version_name }}
+          VERSION_NAME: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
           apk="app/build/outputs/apk/release/app-release.apk"
@@ -112,8 +145,8 @@ jobs:
 
       - name: Check packaged version, permissions and privacy policy
         env:
-          APP_VERSION_NAME: ${{ steps.release.outputs.version_name }}
-          APP_VERSION_CODE: ${{ steps.release.outputs.version_code }}
+          APP_VERSION_NAME: ${{ needs.verify.outputs.version }}
+          APP_VERSION_CODE: ${{ needs.verify.outputs.code }}
         run: bash scripts/check-apk.sh "${{ steps.artifact.outputs.apk_path }}" release
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

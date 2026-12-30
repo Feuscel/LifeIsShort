@@ -1,17 +1,31 @@
 name: Verify public LIS website
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
   push:
-    paths:
+    paths: &policy_paths
       - '.github/workflows/pages-check.yml'
+      - 'scripts/check_privacy.py'
+      - 'scripts/test_privacy.py'
+      - 'app/src/main/res/raw*/privacy.txt'
+      - 'app/src/main/res/values/strings.xml'
+  pull_request:
+    paths: *policy_paths
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   website:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test privacy comparison
+        run: python3 scripts/test_privacy.py
       - name: Check public DNS and certificate
         run: |
           dig +short lis.feuscel.dev
@@ -25,6 +39,7 @@ jobs:
           grep -F 'LifeIsShort' home.html
           curl --fail --show-error --silent --max-time 20 https://lis.feuscel.dev/privacy/ -o privacy.html
           grep -F 'Privacy policy' privacy.html
+          python3 scripts/check_privacy.py privacy.html
       - name: Report HTTP redirect
         if: always()
         run: curl --silent --show-error --head --max-time 15 http://lis.feuscel.dev/
