@@ -20,6 +20,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -61,7 +62,11 @@ class MainActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            // Older ScrollViews can scroll a focused button into their bottom padding,
+            // leaving it behind three-button navigation. Inset the viewport itself.
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                setMargins(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            }
             insets
         }
 
