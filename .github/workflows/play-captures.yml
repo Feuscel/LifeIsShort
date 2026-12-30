@@ -9,7 +9,7 @@ jobs:
   instrumentation:
     runs-on: ubuntu-latest
     env:
-      APP_VERSION_NAME: 1.4.0-internal.2
+      APP_VERSION_NAME: 1.4.0-internal.3
       APP_VERSION_CODE: '8'
     timeout-minutes: 20
     steps:
