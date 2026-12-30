@@ -22,9 +22,9 @@ LifeIsShort steps in when a video or feed opens. You might still see thumbnails.
 3. Return to LifeIsShort and choose what to block. You can change your mind at any time.
 
 <details>
-<summary>Having trouble installing or turning it on?</summary>
+<summary>Having trouble installing or blocking a feed?</summary>
 
-If Play Protect blocks installation, keep protection enabled. If the app is already installed but Android won’t let you turn on Accessibility, see the [setup guide](docs/installation.md).
+Keep Play Protect enabled. [Find help with installation, Accessibility or a feed that still plays](docs/troubleshooting.md).
 
 </details>
 
