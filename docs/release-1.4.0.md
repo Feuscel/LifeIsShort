@@ -1,18 +1,29 @@
-# LifeIsShort 1.4.0 release notes • draft
+# LifeIsShort 1.4.0 (unreleased)
 
-**Upgrading from 1.3.0?** Open LIS once. Read the screen access disclosure and choose **Agree and start blocking** if Android access is already on. If it is off, choose **Agree and open settings** and enable LifeIsShort. Until you agree, blocking stays paused. Your feed choices are preserved.
+**Upgrading from 1.3.0?** Open LIS once after the update. Your feed choices stay saved. Blocking pauses until you review screen access and agree.
 
-- Read the privacy policy offline before deciding. Withdraw consent at any time from **Privacy policy**.
-- Follow the setup guide if Android restricts accessibility access. The guide cannot remove a Play Protect block.
-- Use LIS in French, including the guide, privacy policy and consent screen.
-- LIS skips window queries when you deselect every Instagram or TikTok feed.
+- If Accessibility is already on, tap **Agree and start blocking**.
+- Otherwise, tap **Agree and open settings** and turn on LifeIsShort.
+- Choose **Not now** to adjust your feeds with blocking paused.
+
+## What changes
+
+- **TikTok** takes you to Profile instead of Inbox when you open a blocked feed. Choose For You, Following and Friends separately.
+- **Shared TikTok videos** have their own switch, off by default. Turn it on to return to the conversation when a shared video opens. Messages stay available. **Block all four** includes this switch.
+- **Privacy policy** shows your installed version and works offline. Tap **Withdraw consent** to stop processing. To revoke system access, turn off LifeIsShort in Android Accessibility.
+- **French** is available throughout LIS, including setup, consent and the privacy policy.
+- **Permissions** no longer include notification or foreground service requests.
+
+If Android restricts the Accessibility switch after installation, follow the in-app setup guide. If Play Protect blocks installation, keep protection enabled. The setup guide cannot unblock an installation.
 
 ## Maintainer checks before publication
 
-The review AAB uses 1.4.0-rc.1 (8). It is for review only. The last public APK was 1.3.0 (7). Keep the review bundle out of Play and GitHub Releases. Confirm the registered upload certificate and coordinate increasing version codes across channels before uploading a separate build.
+The [version plan](distribution.md) reserves code 8 for internal testing. The private 1.4.0-rc.1 (8) review bundle predates the final TikTok changes. Keep it out of Play and GitHub Releases. The last public APK was 1.3.0 (7).
 
-- [ ] Verify upgrade, refusal, withdrawal, French large text and TalkBack on Pixel 10 Pro XL with Android 17.
-- [ ] Follow [device tests](testing.md) with Instagram 460.0.0.45.74, TikTok 48.3.15 and YouTube. Record the YouTube version and compare battery use with the service off and on.
-- [ ] Verify the hosted policy over HTTPS. Compare both store listings with device captures and record the [review demo](play-declarations.md).
-- [ ] Review the final diff from v1.3.0, merge approved changes and confirm main CI. Check the release workflow’s next version code and obtain release approval before tagging.
-- [ ] Follow the [release checklist](../.opencode/skills/github-contribution-workflow/SKILL.md#release-checklist) to verify published files, checksum, signing certificate, version and documentation.
+- [ ] Verify the registered upload certificate and highest code across Play tracks. Test a clean install and upgrade with a compatible signer. Record any Play Protect block.
+- [ ] Verify refusal, withdrawal, French large text, TalkBack and backup restore on Pixel 10 Pro XL with Android 17.
+- [ ] Repeat the [device tests](testing.md) on the final candidate with Instagram 460.0.0.45.74, TikTok 48.3.15 and YouTube. Record the YouTube version and compare battery use with the service off and on.
+- [ ] Compare both store listings with current device captures and record the [review demo](play-declarations.md).
+- [ ] Confirm main CI and release approval before tagging. Release run 8 would produce code 9. If the run number changes, update the English and French changelog filenames to match the actual code.
+- [ ] Follow the [release checklist](../.opencode/skills/github-contribution-workflow/SKILL.md#release-checklist) to verify published files, checksum, signing certificate and version. Include the user-facing notes above in the release description.
+- [ ] Once published, update the README, installation guide, screenshots, website and hosted policy to describe Profile and consent as released features. Keep the 1.3.0 guidance available for existing users.
